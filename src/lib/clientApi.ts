@@ -1,8 +1,8 @@
-import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
+import { GoogleGenAI, Type } from "@google/genai";
 
 const STORAGE_KEY = "mizan_gemini_api_key";
-const PRIMARY_MODEL = "gemini-3.5-flash-lite";
-const FALLBACK_MODEL = "gemini-2.5-flash";
+const PRIMARY_MODEL = "gemini-2.5-flash";
+const FALLBACK_MODEL = "gemini-2.0-flash";
 
 export function getStoredApiKey(): string {
   try {
@@ -101,13 +101,18 @@ async function generateWithFallback(
     useSearch?: boolean;
   }
 ) {
-  const models = [PRIMARY_MODEL, FALLBACK_MODEL];
+  const attempts: Array<{ model: string; useSearch: boolean }> = [
+    ...(params.useSearch ? [{ model: PRIMARY_MODEL, useSearch: true }] : []),
+    { model: PRIMARY_MODEL, useSearch: false },
+    { model: FALLBACK_MODEL, useSearch: false },
+  ];
+
   let lastErr: unknown;
 
-  for (const model of models) {
+  for (const step of attempts) {
     try {
       return await ai.models.generateContent({
-        model,
+        model: step.model,
         contents: params.contents as string,
         config: {
           systemInstruction: params.systemInstruction,
@@ -117,7 +122,7 @@ async function generateWithFallback(
                 responseSchema: params.responseSchema as Record<string, unknown>,
               }
             : {}),
-          ...(params.useSearch ? { tools: [{ googleSearch: {} }] } : {}),
+          ...(step.useSearch ? { tools: [{ googleSearch: {} }] } : {}),
         },
       });
     } catch (err) {
@@ -176,346 +181,4 @@ async function handleApiRoute(pathname: string, body: Record<string, unknown>): 
   "keyDates": [{ "hijri": "H. 132", "miladi": "750", "label": "Kısa olay açıklaması" }],
   "classicalSources": [{ "author": "TDV İslâm Ansiklopedisi", "work": "İlgili Madde Adı", "note": "Akademik başvuru özeti" }],
   "keyFigures": ["Kişi 1", "Kişi 2"],
-  "followUpQuestions": ["Derinleştirici takip sorusu 1?", "Derinleştirici takip sorusu 2?", "Derinleştirici takip sorusu 3?"]
-}`;
-
-    const promptParts = [
-      `Araştırma Sorusu / Konusu: ${query}`,
-      `İnceleme Odağı: ${lensInstructions[lens] || lensInstructions.general}`,
-      `Dönem Bağlamı: ${eraLabels[era] || eraLabels.all}`,
-      `Zorunlu Başvuru Kaynağı: [https://islamansiklopedisi.org.tr/](https://islamansiklopedisi.org.tr/) (TDV İslâm Ansiklopedisi).`,
-      followUpContext ? `Önceki Araştırma Bağlamı: ${followUpContext}` : "",
-    ].filter(Boolean);
-
-    const response = await generateWithFallback(ai, {
-      contents: promptParts.join("\n\n"),
-      systemInstruction,
-      useSearch: useWebGrounding,
-    });
-
-    const rawText = response?.text ?? "";
-    const delimiter = "---META_JSON---";
-    const idx = rawText.indexOf(delimiter);
-    let markdown = rawText.trim();
-    let meta: Record<string, unknown> = { title: query };
-
-    if (idx !== -1) {
-      markdown = rawText.slice(0, idx).trim();
-      try {
-        meta = JSON.parse(cleanJson(rawText.slice(idx + delimiter.length)));
-        if (!meta.title) meta.title = query;
-      } catch {
-        // fallback meta
-      }
-    }
-
-    const rawChunks = response?.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
-    const webSources: Array<{ title: string; uri: string }> = [];
-    for (const chunk of rawChunks) {
-      const web = (chunk as { web?: { uri?: string; title?: string } }).web;
-      if (web?.uri) webSources.push({ title: web.title || web.uri, uri: web.uri });
-    }
-
-    return {
-      query,
-      lens,
-      era,
-      markdown,
-      meta,
-      webSources: webSources.slice(0, 6),
-      tdvSources: [],
-      tdvSearchUrl: `[https://islamansiklopedisi.org.tr/arama/?q=$](https://islamansiklopedisi.org.tr/arama/?q=$){encodeURIComponent(query)}`,
-      generatedAt: new Date().toISOString(),
-    };
-  }
-
-  if (pathname.endsWith("/api/compare")) {
-    const dynastyA = String(body.dynastyA || "").trim();
-    const dynastyB = String(body.dynastyB || "").trim();
-    const focus = String(body.focus || "").trim();
-
-    const response = await generateWithFallback(ai, {
-      contents: `İslam tarihi açısından "${dynastyA}" ile "${dynastyB}" devletlerini/hanedanlarını karşılaştırmalı olarak analiz et.${focus ? ` Odak: ${focus}.` : ""}`,
-      systemInstruction:
-        "Sen karşılaştırmalı İslam tarihi uzmanısın. Verilen iki hanedanı siyasi yapı, ilmi himaye, kültür-mimari ve tarihsel miras açısından kıyaslayıp JSON üret.",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          headline: { type: Type.STRING },
-          synthesis: { type: Type.STRING },
-          dimensions: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                criterion: { type: Type.STRING },
-                firstValue: { type: Type.STRING },
-                secondValue: { type: Type.STRING },
-              },
-              required: ["criterion", "firstValue", "secondValue"],
-            },
-          },
-          recommendedReading: { type: Type.ARRAY, items: { type: Type.STRING } },
-        },
-        required: ["headline", "synthesis", "dimensions", "recommendedReading"],
-      },
-    });
-
-    const parsed = JSON.parse(cleanJson(response?.text ?? "{}"));
-    return { dynastyA, dynastyB, ...parsed };
-  }
-
-  if (pathname.endsWith("/api/book-overview")) {
-    const bookTitle = String(body.bookTitle || "").trim();
-    const authorName = String(body.authorName || "").trim();
-    const discipline = String(body.discipline || "").trim();
-    const bookNote = String(body.bookNote || "").trim();
-
-    const response = await generateWithFallback(ai, {
-      contents: `Eser Adı: ${bookTitle}\nMüellif: ${authorName}\nİlim Dalı: ${discipline}\nNot: ${bookNote}`,
-      systemInstruction:
-        "Verilen klasik İslam eserinin içeriğini, telif amacını ve ilim tarihindeki önemini 3-4 cümlelik tek bir akademik Türkçe paragraf halinde özetle.",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: { summary: { type: Type.STRING } },
-        required: ["summary"],
-      },
-    });
-
-    const parsed = JSON.parse(cleanJson(response?.text ?? "{}"));
-    return { bookTitle, authorName, summary: parsed.summary || "" };
-  }
-
-  if (pathname.endsWith("/api/ottoman")) {
-    const text = String(body.text || "").trim();
-    const direction = body.direction === "to-latin" ? "to-latin" : "to-ottoman";
-
-    const response = await generateWithFallback(ai, {
-      contents:
-        direction === "to-ottoman"
-          ? `Şu metni klasik Osmanlı Türkçesi imlasıyla yaz ve harf-harf çözümle: "${text}"`
-          : `Şu Osmanlıca metni Latin harflerine çevir, anlamını ve harf çözümlemesini ver: "${text}"`,
-      systemInstruction:
-        "Sen kıdemli bir Osmanlı Türkçesi paleografya ve imla uzmanısın. Kâmûs-ı Türkî ve TDV İslâm Ansiklopedisi ölçütlerine göre JSON üret.",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          ottomanScript: { type: Type.STRING },
-          latinReading: { type: Type.STRING },
-          modernMeaning: { type: Type.STRING },
-          etymologyNote: { type: Type.STRING },
-          letterBreakdown: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                letter: { type: Type.STRING },
-                name: { type: Type.STRING },
-                role: { type: Type.STRING },
-              },
-              required: ["letter", "name", "role"],
-            },
-          },
-          orthographyNotes: { type: Type.ARRAY, items: { type: Type.STRING } },
-        },
-        required: [
-          "ottomanScript",
-          "latinReading",
-          "modernMeaning",
-          "etymologyNote",
-          "letterBreakdown",
-          "orthographyNotes",
-        ],
-      },
-    });
-
-    const parsed = JSON.parse(cleanJson(response?.text ?? "{}"));
-    return { inputText: text, direction, ...parsed };
-  }
-
-  if (pathname.endsWith("/api/ottoman/generate-manuscript")) {
-    const documentType = String(body.documentType || "Ferman / Berat").trim();
-    const topic = String(body.topic || "").trim();
-
-    const response = await generateWithFallback(ai, {
-      contents: `Belge Türü: ${documentType}\nKonu: ${topic || "Klasik arşiv kaydı"}`,
-      systemInstruction:
-        "Osmanlı diplomatikası uzmanı olarak 3-5 satırlık özgün Osmanlı Türkçesi el yazması metni üret. ottomanManuscript alanı sadece Arap/Osmanlı harflerinden oluşmalıdır.",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          title: { type: Type.STRING },
-          documentType: { type: Type.STRING },
-          eraLabel: { type: Type.STRING },
-          scriptStyle: { type: Type.STRING },
-          ottomanManuscript: { type: Type.STRING },
-          archivalNote: { type: Type.STRING },
-        },
-        required: [
-          "title",
-          "documentType",
-          "eraLabel",
-          "scriptStyle",
-          "ottomanManuscript",
-          "archivalNote",
-        ],
-      },
-    });
-
-    return JSON.parse(cleanJson(response?.text ?? "{}"));
-  }
-
-  if (pathname.endsWith("/api/ottoman/transcribe")) {
-    const ottomanText = String(body.ottomanText || "").trim();
-    const imageBase64 = String(body.imageBase64 || "").trim();
-    const mimeType = String(body.mimeType || "image/jpeg").trim();
-    const scriptHint = String(body.scriptHint || "").trim();
-    const contextNote = String(body.contextNote || "").trim();
-
-    const prompt = imageBase64
-      ? `Bu Osmanlı Türkçesi belge görselini oku, transkripsiyonunu ve modern Türkçe çevirisini yap. ${scriptHint} ${contextNote}`
-      : `Şu Osmanlıca metnin akademik transkripsiyonunu ve modern Türkçe çevirisini yap:\n${ottomanText}`;
-
-    const contents = imageBase64
-      ? { parts: [{ inlineData: { mimeType, data: imageBase64 } }, { text: prompt }] }
-      : prompt;
-
-    const response = await generateWithFallback(ai, {
-      contents,
-      systemInstruction:
-        "Sen kıdemli bir Osmanlı paleografya ve transkripsiyon uzmanısın. Verilen metni veya görseli JSON şemasına uygun çözümle.",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          detectedScript: { type: Type.STRING },
-          ottomanText: { type: Type.STRING },
-          academicTranscription: { type: Type.STRING },
-          modernTurkish: { type: Type.STRING },
-          lineByLine: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                ottoman: { type: Type.STRING },
-                transcription: { type: Type.STRING },
-                modern: { type: Type.STRING },
-              },
-              required: ["ottoman", "transcription", "modern"],
-            },
-          },
-          glossary: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                term: { type: Type.STRING },
-                reading: { type: Type.STRING },
-                meaning: { type: Type.STRING },
-              },
-              required: ["term", "reading", "meaning"],
-            },
-          },
-          paleographyNotes: { type: Type.ARRAY, items: { type: Type.STRING } },
-        },
-        required: [
-          "detectedScript",
-          "ottomanText",
-          "academicTranscription",
-          "modernTurkish",
-          "lineByLine",
-          "glossary",
-          "paleographyNotes",
-        ],
-      },
-    });
-
-    return JSON.parse(cleanJson(response?.text ?? "{}"));
-  }
-
-  if (pathname.endsWith("/api/ottoman/dictionary")) {
-    const word = String(body.word || "").trim();
-    const context = String(body.context || "").trim();
-
-    const response = await generateWithFallback(ai, {
-      contents: `Kelime/Terkip: "${word}"${context ? `\nBağlam: "${context}"` : ""}`,
-      systemInstruction:
-        "Kâmûs-ı Türkî ve TDV İslâm Ansiklopedisi ölçütleriyle Osmanlı Türkçesi sözlük maddesi üret.",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          ottomanScript: { type: Type.STRING },
-          latinReading: { type: Type.STRING },
-          origin: { type: Type.STRING },
-          root: { type: Type.STRING },
-          partOfSpeech: { type: Type.STRING },
-          contextualMeaning: { type: Type.STRING },
-          definitions: { type: Type.ARRAY, items: { type: Type.STRING } },
-          relatedTerms: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                ottoman: { type: Type.STRING },
-                latin: { type: Type.STRING },
-                gloss: { type: Type.STRING },
-              },
-              required: ["ottoman", "latin", "gloss"],
-            },
-          },
-          usageExample: { type: Type.STRING },
-          historicalNote: { type: Type.STRING },
-        },
-        required: [
-          "ottomanScript",
-          "latinReading",
-          "origin",
-          "partOfSpeech",
-          "definitions",
-          "relatedTerms",
-        ],
-      },
-    });
-
-    const parsed = JSON.parse(cleanJson(response?.text ?? "{}"));
-    return {
-      query: word,
-      ...parsed,
-      tdvSearchUrl: `[https://islamansiklopedisi.org.tr/arama/?q=$](https://islamansiklopedisi.org.tr/arama/?q=$){encodeURIComponent(parsed.latinReading || word)}`,
-      sourceKind: "contextual",
-    };
-  }
-
-  throw new Error("Desteklenmeyen API rotası.");
-}
-
-export function installClientApiInterceptor(): void {
-  if (typeof window === "undefined" || (window as unknown as { __clientApiInstalled?: boolean }).__clientApiInstalled) {
-    return;
-  }
-  (window as unknown as { __clientApiInstalled?: boolean }).__clientApiInstalled = true;
-
-  const originalFetch = window.fetch.bind(window);
-
-  window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-    const urlStr = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-
-    if (urlStr.includes("/api/")) {
-      try {
-        const body = init?.body ? JSON.parse(String(init.body)) : {};
-        const data = await handleApiRoute(urlStr, body);
-        return new Response(JSON.stringify(data), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
-      } catch (err) {
-        const message = err instanceof Error ? err.message : "Beklenmeyen bir hata oluştu.";
-        return new Response(JSON.stringify({ error: message }), {
-          status: 500,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-    }
-
-    return originalFetch(input, init);
-  };
-}
+  "followUpQuestions": ["Derinleştirici takip sorusu 1?", "Der
