@@ -1,9 +1,9 @@
 import { GoogleGenAI, Type } from "@google/genai";
+import { handleFreeArchiveRoute } from "./freeArchive";
 
 const STORAGE_KEY = "mizan_gemini_api_key";
 const PRIMARY_MODEL = "gemini-2.5-flash";
 const FALLBACK_MODEL = "gemini-2.0-flash";
-const WIKI_API = "https://tr.wikipedia.org/w/api.php";
 
 export function getStoredApiKey(): string {
   try {
@@ -98,18 +98,135 @@ function cleanJson(raw: string): string {
   return first !== -1 && last > first ? trimmed.slice(first, last + 1) : trimmed;
 }
 
-// --- ÜCRETSİZ AÇIK ARŞİV MOTORU (ANAHTARSIZ & KOTASIZ) ---
-
-function simplifyHistoricalQuery(raw: string): string {
-  return raw
-    .replace(/[?!.,;:()"'’]/g, " ")
-    .replace(
-      /\b(nedir|nelerdir|nasıldır|kimdir|hakkında|tarihsel|arka|planı|etkileri|önemi|özetle|incele|analiz|et|olayının|konusunun|klasik|kaynaklardaki|kaynaklardakı|yeri|döneminin|döneminde|siyasi|ilmi|sonuçları|yürütülen|faaliyetlerinin|kurumsal|işleyişi|hangi|nasıl|neden|niçin)\b/gi,
-      " "
-    )
-    .replace(/\b(vakıası|vakası|hadisesi)\b/gi, "olayı")
-    .replace(/\s+/g, " ")
-    .trim();
+async function generateWithGemini(
+  ai: GoogleGenAI,
+  params: { contents: unknown; systemInstruction: string; responseSchema?: unknown; useSearch?: boolean }
+) {
+  const attempts = [
+    ...(params.useSearch ? [{ model: PRIMARY_MODEL, useSearch: true }] : []),
+    { model: PRIMARY_MODEL, useSearch: false },
+    { model: FALLBACK_MODEL, useSearch: false },
+  ];
+  let lastErr: unknown;
+  for (const step of attempts) {
+    try {
+      return await ai.models.generateContent({
+        model: step.model,
+        contents: params.contents as string,
+        config: {
+          systemInstruction: params.systemInstruction,
+          ...(params.responseSchema
+            ? { responseMimeType: "application/json", responseSchema: params.responseSchema as Record<string, unknown> }
+            : {}),
+          ...(step.useSearch ? { tools: [{ googleSearch: {} }] } : {}),
+        },
+      });
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr;
 }
 
-async function queryWikiRaw(searchTerm:
+async function handleApiRoute(pathname: string, body: Record<string, unknown>): Promise<unknown> {
+  const apiKey = getStoredApiKey();
+  if (!apiKey) {
+    return handleFreeArchiveRoute(pathname, body);
+  }
+
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+
+    if (pathname.endsWith("/api/research")) {
+      const query = String(body.query || "").trim();
+      const lens = String(body.lens || "general");
+      const era = String(body.era || "all");
+      const response = await generateWithGemini(ai, {
+        contents: `Araştırma Sorusu: ${query}\nOdak: ${lens}\nDönem: ${era}`,
+        systemInstruction:
+          'İslam tarihi uzmanı olarak Türkçe akademik araştırma dosyası yaz. Tarihleri Hicrî/Miladî birlikte ver. En sona tek satırda "---META_JSON---" ve ardından {"title":"...","subtitle":"...","periodLabel":"...","pullQuote":"...","keyDates":[{"hijri":"H. 1","miladi":"622","label":"..."}],"classicalSources":[{"author":"TDV İslâm Ansiklopedisi","work":"...","note":"..."}],"keyFigures":["..."],"followUpQuestions":["..."]} JSON nesnesini ekle.',
+        useSearch: body.useWebGrounding !== false,
+      });
+
+      const rawText = response?.text ?? "";
+      const delimiter = "---META_JSON---";
+      const idx = rawText.indexOf(delimiter);
+      let markdown = rawText.trim();
+      let meta: Record<string, unknown> = { title: query };
+      if (idx !== -1) {
+        markdown = rawText.slice(0, idx).trim();
+        try {
+          meta = JSON.parse(cleanJson(rawText.slice(idx + delimiter.length)));
+        } catch {
+          // ignore
+        }
+      }
+      return {
+        query,
+        lens,
+        era,
+        markdown,
+        meta,
+        webSources: [],
+        tdvSources: [],
+        tdvSearchUrl: `[https://islamansiklopedisi.org.tr/arama/?q=$](https://islamansiklopedisi.org.tr/arama/?q=$){encodeURIComponent(query)}`,
+        generatedAt: new Date().toISOString(),
+      };
+    }
+
+    if (pathname.endsWith("/api/book-overview")) {
+      const bookTitle = String(body.bookTitle || "").trim();
+      const authorName = String(body.authorName || "").trim();
+      const response = await generateWithGemini(ai, {
+        contents: `Eser: ${bookTitle}\nMüellif: ${authorName}`,
+        systemInstruction: "Eseri 3-4 cümlelik tek bir akademik Türkçe paragrafla özetle.",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: { summary: { type: Type.STRING } },
+          required: ["summary"],
+        },
+      });
+      const parsed = JSON.parse(cleanJson(response?.text ?? "{}"));
+      return { bookTitle, authorName, summary: parsed.summary || "" };
+    }
+
+    return handleFreeArchiveRoute(pathname, body);
+  } catch {
+    return handleFreeArchiveRoute(pathname, body);
+  }
+}
+
+export function installClientApiInterceptor(): void {
+  if (
+    typeof window === "undefined" ||
+    (window as unknown as { __clientApiInstalled?: boolean }).__clientApiInstalled
+  ) {
+    return;
+  }
+  (window as unknown as { __clientApiInstalled?: boolean }).__clientApiInstalled = true;
+
+  const originalFetch = window.fetch.bind(window);
+
+  window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const urlStr = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+
+    if (urlStr.includes("/api/")) {
+      try {
+        const body = init?.body ? JSON.parse(String(init.body)) : {};
+        const data = await handleApiRoute(urlStr, body);
+        return new Response(JSON.stringify(data), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Beklenmeyen bir hata oluştu.";
+        return new Response(JSON.stringify({ error: message }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+
+    return originalFetch(input, init);
+  };
+}
