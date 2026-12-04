@@ -11,7 +11,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { ARCHIVE_IMAGES, SCHOLARS } from "../data/islamicHistory";
+import { EXTRA_SCHOLARS } from "../data/extraScholars";
+import { ARCHIVE_IMAGES, SCHOLARS as BASE_SCHOLARS } from "../data/islamicHistory";
 import type {
   BookOverviewResult,
   ResearchLens,
@@ -20,6 +21,8 @@ import type {
   ScholarProfile,
 } from "../types/research";
 import { ResilientImage } from "./ResilientImage";
+
+const SCHOLARS: ScholarProfile[] = [...BASE_SCHOLARS, ...EXTRA_SCHOLARS];
 
 interface ScholarsCatalogViewProps {
   onLaunchResearch: (query: string, era?: string, lens?: ResearchLens) => void;
@@ -196,7 +199,7 @@ export function ScholarsCatalogView({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Eser adı veya yazar ara (örn. Mukaddime, Sahîh-i Buhârî, İmam Şâfiî)..."
+                placeholder="Eser adı veya yazar ara (örn. Mukaddime, Sahîh-i Buhârî, İmam Mâtürîdî)..."
                 aria-label="Klasik kaynak kütüphanesinde eser veya yazar ara"
                 className="w-full py-2.5 pl-2.5 pr-9 text-sm text-[#1A1918] placeholder:text-stone-400 bg-transparent focus:outline-none"
               />
