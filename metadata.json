@@ -1,0 +1,6 @@
+{
+  "name": "Mizanü't-Tarih",
+  "description": "İslam tarihi araştırma masası, kronoloji arşivi, hanedan atlası ve klasik kaynak kütüphanesi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
