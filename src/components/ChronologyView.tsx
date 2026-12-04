@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ArrowRight, Bookmark, BookmarkCheck, Calendar, Search } from "lucide-react";
 import { ERAS, TIMELINE_EVENTS } from "../data/islamicHistory";
 import type { ResearchLens, TimelineEvent } from "../types/research";
@@ -29,6 +29,17 @@ export function ChronologyView({
     "miladi-to-hijri"
   );
   const [yearInput, setYearInput] = useState<string>("750");
+
+  const detailPanelRef = useRef<HTMLElement>(null);
+
+  const handleSelectEvent = (id: string) => {
+    setSelectedEventId(id);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setTimeout(() => {
+        detailPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+  };
 
   const filteredEvents = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -183,7 +194,7 @@ export function ChronologyView({
                   <button
                     key={evt.id}
                     type="button"
-                    onClick={() => setSelectedEventId(evt.id)}
+                    onClick={() => handleSelectEvent(evt.id)}
                     className={`w-full text-left px-5 py-4 transition-colors grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-baseline cursor-pointer ${
                       isSelected ? "bg-[#F3F5F9]" : "hover:bg-[#FAF9F6]"
                     }`}
@@ -199,17 +210,23 @@ export function ChronologyView({
                       <span className="text-stone-400 mx-1.5">/</span>
                       <span className="text-stone-500">{evt.yearHijriLabel}</span>
                     </div>
-                    <div className="sm:col-span-9">
-                      <h2
-                        className={`font-serif text-xl font-semibold leading-snug ${
-                          isSelected ? "text-[#1B3B6F]" : "text-[#1A1918]"
-                        }`}
-                      >
-                        {evt.title}
-                      </h2>
-                      <p className="mt-1 text-xs text-stone-500">
-                        {evt.location} <span aria-hidden="true">·</span> {evt.accessionCode}
-                      </p>
+                    <div className="sm:col-span-9 flex items-center justify-between gap-3">
+                      <div>
+                        <h2
+                          className={`font-serif text-xl font-semibold leading-snug ${
+                            isSelected ? "text-[#1B3B6F]" : "text-[#1A1918]"
+                          }`}
+                        >
+                          {evt.title}
+                        </h2>
+                        <p className="mt-1 text-xs text-stone-500">
+                          {evt.location} <span aria-hidden="true">·</span> {evt.accessionCode}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1B3B6F] shrink-0">
+                        <span className="hidden xs:inline">İncele</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
                     </div>
                   </button>
                 );
@@ -221,7 +238,10 @@ export function ChronologyView({
         {/* Right: Accession Detail Dossier + Hijri/Miladi Converter */}
         <div className="lg:col-span-5 space-y-8">
           {/* Accession Detail Panel */}
-          <aside className="bg-white border border-stone-200 p-6 sm:p-7">
+          <aside
+            ref={detailPanelRef}
+            className="bg-white border border-stone-200 p-6 sm:p-7 scroll-mt-20"
+          >
             <div className="flex items-center justify-between gap-4 pb-4 border-b border-stone-200">
               <span className="font-mono text-xs text-stone-500 tabular-nums">
                 {activeEvent.accessionCode} · {activeEvent.yearHijriLabel} /{" "}
@@ -374,7 +394,7 @@ export function ChronologyView({
                         <li key={ev.id}>
                           <button
                             type="button"
-                            onClick={() => setSelectedEventId(ev.id)}
+                            onClick={() => handleSelectEvent(ev.id)}
                             className="text-xs text-stone-700 hover:text-[#1B3B6F] underline underline-offset-2 decoration-stone-300 cursor-pointer"
                           >
                             {ev.yearMiladiLabel} ({ev.yearHijriLabel}) — {ev.title}
