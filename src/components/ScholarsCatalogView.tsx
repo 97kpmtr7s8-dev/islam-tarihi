@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -61,11 +61,22 @@ export function ScholarsCatalogView({
 }: ScholarsCatalogViewProps) {
   const [discipline, setDiscipline] = useState<ScholarDiscipline>("Tümü");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedId, setSelectedId] = useState<string>(SCHOLARS[1].id); // Default: İbn Haldun
+  const [selectedId, setSelectedId] = useState<string>(SCHOLARS[1].id);
   const [activeOverviewKey, setActiveOverviewKey] = useState<string | null>(null);
   const [loadingOverviewKey, setLoadingOverviewKey] = useState<string | null>(null);
   const [overviewCache, setOverviewCache] = useState<Record<string, BookOverviewResult>>({});
   const [overviewErrors, setOverviewErrors] = useState<Record<string, string>>({});
+
+  const detailPanelRef = useRef<HTMLElement>(null);
+
+  const handleSelectScholar = (id: string) => {
+    setSelectedId(id);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setTimeout(() => {
+        detailPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+  };
 
   const handleQuickLook = async (
     scholar: ScholarProfile,
@@ -159,7 +170,6 @@ export function ScholarsCatalogView({
 
   return (
     <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-10 lg:py-14">
-      {/* Header with Featured Catalog Still-Life */}
       <header className="pb-10 border-b border-stone-200 grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
         <div className="lg:col-span-7 flex flex-col justify-between">
           <div>
@@ -176,7 +186,6 @@ export function ScholarsCatalogView({
             </p>
           </div>
 
-          {/* Quick Search + Discipline Filter Controls */}
           <div className="mt-8 space-y-3">
             <div className="relative flex items-center bg-white border border-stone-300 focus-within:border-[#1B3B6F] transition-colors">
               <Search
@@ -254,9 +263,7 @@ export function ScholarsCatalogView({
         </div>
       </header>
 
-      {/* Catalog Grid + Accession Detail Panel */}
       <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* Left: Scholar Directory */}
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 content-start">
           {filteredScholars.length > 0 ? (
             filteredScholars.map((scholar) => {
@@ -265,7 +272,7 @@ export function ScholarsCatalogView({
                 <button
                   key={scholar.id}
                   type="button"
-                  onClick={() => setSelectedId(scholar.id)}
+                  onClick={() => handleSelectScholar(scholar.id)}
                   className={`text-left p-5 border transition-colors cursor-pointer ${
                     isSelected
                       ? "bg-[#F3F5F9] border-[#1B3B6F]"
@@ -293,7 +300,10 @@ export function ScholarsCatalogView({
                       <BookOpen className="w-3.5 h-3.5 text-[#9A6324]" aria-hidden="true" />
                       {scholar.majorWorks.length} temel eser bağlantısı
                     </span>
-                    <ExternalLink className="w-3 h-3 text-stone-400" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1 text-[#1B3B6F] font-sans font-medium">
+                      Profili Gör
+                      <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                    </span>
                   </div>
                 </button>
               );
@@ -321,8 +331,10 @@ export function ScholarsCatalogView({
           )}
         </div>
 
-        {/* Right: Detailed Museum Accession Profile */}
-        <aside className="lg:col-span-5 bg-white border border-stone-200 p-6 sm:p-7 h-fit lg:sticky lg:top-24">
+        <aside
+          ref={detailPanelRef}
+          className="lg:col-span-5 bg-white border border-stone-200 p-6 sm:p-7 h-fit lg:sticky lg:top-24 scroll-mt-20"
+        >
           <div className="flex items-center justify-between gap-4 pb-4 border-b border-stone-200">
             <span className="font-mono text-xs text-stone-500 tabular-nums">
               {activeScholar.accessionCode} · {activeScholar.lifespanHijri} / M.{" "}
