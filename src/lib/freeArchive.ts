@@ -1,5 +1,16 @@
 const WIKI_API = "https://tr.wikipedia.org/w/api.php";
 
+function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/<[^>]+>/g, "")
+    .replace(/&#039;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .trim();
+}
+
 function simplifyHistoricalQuery(raw: string): string {
   return raw
     .replace(/[?!.,;:()"'’]/g, " ")
@@ -82,7 +93,7 @@ function formatWikiToMarkdown(
   if (related.length > 1) {
     formatted.push("## İlişkili Arşiv Başlıkları ve Kavramlar");
     for (const item of related.slice(1)) {
-      const cleanSnippet = item.snippet.replace(/<[^>]+>/g, "");
+      const cleanSnippet = decodeHtmlEntities(item.snippet);
       formatted.push(`- **${item.title}:** ${cleanSnippet}...`);
     }
   }
