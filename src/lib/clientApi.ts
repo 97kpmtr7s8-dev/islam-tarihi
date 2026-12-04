@@ -14,41 +14,75 @@ export function getStoredApiKey(): string {
 
 export function setStoredApiKey(key: string): void {
   try {
-    localStorage.setItem(STORAGE_KEY, key.trim());
+    const clean = key.trim();
+    if (clean) {
+      localStorage.setItem(STORAGE_KEY, clean);
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+    window.dispatchEvent(new Event("mizan-api-key-changed"));
   } catch {
     // ignore
   }
 }
 
-function promptApiKeyModal(): Promise<string> {
+export function promptApiKeyModal(): Promise<string> {
   return new Promise((resolve, reject) => {
     const existing = document.getElementById("gemini-key-modal");
     if (existing) existing.remove();
 
+    const currentKey = getStoredApiKey();
     const overlay = document.createElement("div");
     overlay.id = "gemini-key-modal";
     overlay.style.cssText =
       "position:fixed;inset:0;z-index:99999;background:rgba(26,25,24,0.65);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif;";
 
     overlay.innerHTML = [
-      '<div style="background:#FAF9F6;border:1px solid #d6d3d1;max-width:420px;width:100%;padding:24px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">',
-      '<h3 style="margin:0 0 8px;font-size:18px;font-weight:600;color:#1A1918;">Gemini API Anahtarı Gerekli</h3>',
-      '<p style="margin:0 0 14px;font-size:13px;line-height:1.5;color:#57534e;">Google AI Studio API anahtarınızı girin. Anahtar yalnızca cihazınızda saklanır.</p>',
-      '<input id="gemini-key-input" type="password" placeholder="AIzaSy..." style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #a8a29e;background:#fff;font-size:14px;margin-bottom:14px;" />',
-      '<div style="display:flex;justify-content:flex-end;gap:8px;">',
-      '<button id="gemini-key-cancel" type="button" style="padding:8px 14px;border:1px solid #d6d3d1;background:#fff;color:#44403c;font-size:13px;cursor:pointer;">Vazgeç</button>',
-      '<button id="gemini-key-save" type="button" style="padding:8px 16px;border:none;background:#1B3B6F;color:#fff;font-size:13px;font-weight:500;cursor:pointer;">Kaydet ve Devam Et</button>',
-      "</div></div>",
+      '<div style="background:#FAF9F6;border:1px solid #d6d3d1;max-width:430px;width:100%;padding:24px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">',
+      '<h3 style="margin:0 0 8px;font-size:18px;font-weight:600;color:#1A1918;">Gemini API Anahtarı Ayarları</h3>',
+      '<p style="margin:0 0 14px;font-size:13px;line-height:1.5;color:#57534e;">Google AI Studio API anahtarınızı görüntüleyebilir, değiştirebilir veya silebilirsiniz. Anahtar yalnızca bu tarayıcıda saklanır.</p>',
+      '<div style="position:relative;margin-bottom:14px;">',
+      '<input id="gemini-key-input" type="password" placeholder="AIzaSy..." style="width:100%;box-sizing:border-box;padding:10px 64px 10px 12px;border:1px solid #a8a29e;background:#fff;font-size:14px;font-family:monospace;" />',
+      '<button id="gemini-key-toggle" type="button" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:4px 8px;border:1px solid #d6d3d1;background:#f5f5f4;color:#44403c;font-size:11px;cursor:pointer;">Göster</button>',
+      "</div>",
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">',
+      currentKey
+        ? '<button id="gemini-key-clear" type="button" style="padding:8px 12px;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;font-size:12px;cursor:pointer;">Anahtarı Sil</button>'
+        : "<span></span>",
+      '<div style="display:flex;gap:8px;margin-left:auto;">',
+      '<button id="gemini-key-cancel" type="button" style="padding:8px 14px;border:1px solid #d6d3d1;background:#fff;color:#44403c;font-size:13px;cursor:pointer;">Kapat</button>',
+      '<button id="gemini-key-save" type="button" style="padding:8px 16px;border:none;background:#1B3B6F;color:#fff;font-size:13px;font-weight:500;cursor:pointer;">Kaydet</button>',
+      "</div></div></div>",
     ].join("");
 
     document.body.appendChild(overlay);
     const input = document.getElementById("gemini-key-input") as HTMLInputElement;
+    const toggleBtn = document.getElementById("gemini-key-toggle") as HTMLButtonElement;
+    const clearBtn = document.getElementById("gemini-key-clear") as HTMLButtonElement | null;
     const cancelBtn = document.getElementById("gemini-key-cancel") as HTMLButtonElement;
     const saveBtn = document.getElementById("gemini-key-save") as HTMLButtonElement;
 
     if (input) {
-      input.value = getStoredApiKey();
+      input.value = currentKey;
       input.focus();
+    }
+
+    toggleBtn.onclick = () => {
+      if (input.type === "password") {
+        input.type = "text";
+        toggleBtn.textContent = "Gizle";
+      } else {
+        input.type = "password";
+        toggleBtn.textContent = "Göster";
+      }
+    };
+
+    if (clearBtn) {
+      clearBtn.onclick = () => {
+        setStoredApiKey("");
+        overlay.remove();
+        resolve("");
+      };
     }
 
     cancelBtn.onclick = () => {
@@ -73,6 +107,9 @@ async function getClient(): Promise<GoogleGenAI> {
   let apiKey = getStoredApiKey();
   if (!apiKey) {
     apiKey = await promptApiKeyModal();
+  }
+  if (!apiKey) {
+    throw new Error("API anahtarı girilmedi.");
   }
   return new GoogleGenAI({ apiKey });
 }
@@ -127,7 +164,7 @@ async function generateWithFallback(
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.includes("API_KEY_INVALID") || msg.includes("403") || msg.includes("401")) {
         setStoredApiKey("");
-        throw new Error("API anahtarı geçersiz. Lütfen tekrar deneyip doğru anahtarı girin.");
+        throw new Error("API anahtarı geçersiz. Üst menüdeki Anahtar butonundan yeni bir anahtar girin.");
       }
     }
   }
