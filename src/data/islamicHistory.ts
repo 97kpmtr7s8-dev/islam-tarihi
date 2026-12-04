@@ -847,4 +847,542 @@ export const SCHOLARS: ScholarProfile[] = [
     accessionCode: "ALM.07",
     name: "İbn Sina",
     fullName: "Ebû Ali el-Hüseyin b. Abdullah b. Sina",
-    lifespanMiladi: "980–103
+    lifespanMiladi: "980–1037",
+    lifespanHijri: "H. 370–428",
+    discipline: "Tıp ve Doğa Bilimleri",
+    originCity: "Buhara / İsfahan",
+    magnumOpus: "el-Kânûn fi't-Tıb & Kitâbü'ş-Şifâ",
+    majorWorks: [
+      {
+        title: "el-Kânûn fi't-Tıb",
+        note: "Doğu ve Batı üniversitelerinde yüzyıllarca temel tıp ders kitabı olarak okutulan beş ciltlik tıp külliyatı.",
+        url: "https://islamansiklopedisi.org.tr/el-kanun-fit-tib",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "Kitâbü'ş-Şifâ",
+        note: "Mantık, fizik, matematik ve metafizik ilimlerini kuşatan Meşşâî felsefe geleneğinin en hacimli ansiklopedisi.",
+        url: "https://islamansiklopedisi.org.tr/es-sifa--ibn-sina",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "el-İşârât ve't-Tenbîhât",
+        note: "İbn Sînâ'nın mantık, tabiat felsefesi ve irfanî metafiziğini özlü bir dille özetlediği olgunluk dönemi eseri.",
+        url: "https://islamansiklopedisi.org.tr/el-isarat-vet-tenbihat",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+    ],
+    summary:
+      "Doğu'da 'eş-Şeyhü'r-Reîs', Batı'da 'Avicenna' olarak anılan, tıp ve felsefe sistemini yüzyıllar boyu belirleyen hekim ve filozof.",
+    methodology:
+      "Klinik gözlem, ilaçların kontrollü deneyle sınanması ve bulaşıcı hastalıklarda karantina prensibini sistematik tıp ansiklopedisinde birleştirdi.",
+    quote:
+      "Deneyle sabit olmayan genel hükümler ilimde kesinlik taşımaz; ilaçların tesiri düzenli müşahede ve şartların ayrıştırılmasıyla bilinir.",
+  },
+  {
+    id: "ibnul-heysem",
+    accessionCode: "ALM.08",
+    name: "İbnü'l-Heysem",
+    fullName: "Ebû Ali el-Hasan b. el-Hasan b. el-Heysem",
+    lifespanMiladi: "965–1040",
+    lifespanHijri: "H. 354–432",
+    discipline: "Tıp ve Doğa Bilimleri",
+    originCity: "Basra / Kahire",
+    magnumOpus: "Kitâbü'l-Menâzır (Optik Kitabı)",
+    majorWorks: [
+      {
+        title: "Kitâbü'l-Menâzır (Optik Kitabı)",
+        note: "Görme teorisi, yansıma, kırılma ve karanlık oda deneyleriyle modern optik bilimini kuran yedi ciltlik şaheser.",
+        url: "https://islamansiklopedisi.org.tr/ilm-i-menazir",
+        sourceLabel: "TDV İslâm Ansiklopedisi · İlm-i Menâzır",
+      },
+      {
+        title: "eş-Şükûk alâ Batlamyûs ve Makâle fi'd-Dav'",
+        note: "Batlamyus astronomisindeki çelişkileri eleştiren ve ışığın fiziksel doğasını deneyle inceleyen risaleler.",
+        url: "https://islamansiklopedisi.org.tr/ibnul-heysem",
+        sourceLabel: "TDV İslâm Ansiklopedisi · İbnü'l-Heysem",
+      },
+    ],
+    summary:
+      "Modern deneysel bilimsel yöntemin ve optik biliminin kurucusu kabul edilen fizikçi ve matematikçi.",
+    methodology:
+      "Işığın gözden değil nesnelerden göze ulaştığını karanlık oda (camera obscura) deneyleriyle kanıtladı; otoriteye körü körüne bağlılık yerine deneysel doğrulamayı esas aldı.",
+    quote:
+      "Hakikati arayan kişi, okuduğu eserlere hüsnüzanla değil, delil ve burhana dayalı eleştirel bir nazarla yaklaşmalıdır.",
+  },
+  {
+    id: "gazali",
+    accessionCode: "ALM.09",
+    name: "İmam Gazali",
+    fullName: "Ebû Hâmid Muhammed b. Muhammed el-Gazâlî",
+    lifespanMiladi: "1058–1111",
+    lifespanHijri: "H. 450–505",
+    discipline: "Felsefe ve Kelam",
+    originCity: "Tûs / Bağdat",
+    magnumOpus: "İhyâu Ulûmi'd-Dîn & Tehâfütü'l-Felâsife",
+    majorWorks: [
+      {
+        title: "İhyâu Ulûmi'd-Dîn",
+        note: "İbadet, muamelat, ahlâk ve tasavvufu dört ana bölümde birleştiren İslam kültür tarihinin en etkili klasiği.",
+        url: "https://islamansiklopedisi.org.tr/ihyau-ulumid-din",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "Tehâfütü'l-Felâsife",
+        note: "Meşşâî filozofların metafizik iddialarını yirmi meselede mantıki tutarlılık testine tabi tutan eleştiri kitabı.",
+        url: "https://islamansiklopedisi.org.tr/tehafutul-felasife",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "el-Münkız mine'd-Dalâl",
+        note: "Gazâlî'nin yaşadığı epistemolojik şüphe sürecini ve hakikat arayışını anlattığı otobiyografik eser.",
+        url: "https://islamansiklopedisi.org.tr/el-munkiz-mined-dalal",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+    ],
+    summary:
+      "Bağdat Nizamiye Medresesi başmüderrisi; fıkıh, kelam, felsefe tenkidi ve tasavvufu sentezleyen büyük mütefekkir.",
+    methodology:
+      "Mantık ilmini İslam hukuk ve kelam metodolojisinin zorunlu aracı haline getirdi; bilgi teorisinde şüpheden yakîne ulaşan özgün bir iç muhasebe geliştirdi.",
+    quote:
+      "Şüphe etmeyen gerçeğe bakmaz; bakmayan göremez; görmeyen ise körlük ve şaşkınlık içinde kalır.",
+  },
+  {
+    id: "ibn-rusd",
+    accessionCode: "ALM.10",
+    name: "İbn Rüşd",
+    fullName: "Ebü'l-Velîd Muhammed b. Ahmed b. Rüşd",
+    lifespanMiladi: "1126–1198",
+    lifespanHijri: "H. 520–595",
+    discipline: "Felsefe ve Kelam",
+    originCity: "Kurtuba / Marakeş",
+    magnumOpus: "Faslü'l-Makâl & Tehâfütü't-Tehâfüt",
+    majorWorks: [
+      {
+        title: "Faslü'l-Makâl",
+        note: "Felsefe (hikmet) ile din (şeriat) arasındaki uyumu ve aklî incelemenin meşruiyetini temellendiren risale.",
+        url: "https://islamansiklopedisi.org.tr/faslul-makal",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "Tehâfütü't-Tehâfüt",
+        note: "Gazâlî'nin Tehâfütü'l-Felâsife'sine karşılık olarak kaleme alınmış felsefe savunması ve eleştiri klasiği.",
+        url: "https://islamansiklopedisi.org.tr/tehafutu-tehafutil-felasife",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "Bidâyetü'l-Müctehid ve Nihâyetü'l-Muktesid",
+        note: "Fıkıh mezhepleri arasındaki ihtilaf sebeplerini ve hukuki delilleri sistematik biçimde karşılaştıran eser.",
+        url: "https://islamansiklopedisi.org.tr/bidayetul-muctehid",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+    ],
+    summary:
+      "Endülüslü başkadılık yapmış büyük fakih, hekim ve Aristoteles şarihi; Ortaçağ Avrupa üniversitelerinde derin iz bırakan filozof.",
+    methodology:
+      "Vahiy ile akıl (hikmet ile şeriat) arasında çelişki değil bütünlük bulunduğunu savundu; fıkıhta mukayeseli hukuk eseri Bidâyetü'l-Müctehid'i kaleme aldı.",
+    quote:
+      "Hakikat hakikate zıt düşmez; aksine ona muvafık olur ve lehinde şahitlik eder.",
+  },
+  {
+    id: "ibn-battuta",
+    accessionCode: "ALM.11",
+    name: "İbn Battuta",
+    fullName: "Şemseddin Ebû Abdullah Muhammed et-Tancî",
+    lifespanMiladi: "1304–1369",
+    lifespanHijri: "H. 703–770",
+    discipline: "Coğrafya ve Seyahat",
+    originCity: "Tanca",
+    magnumOpus: "Tuhfetü'n-Nüzzâr (Seyahatnâme)",
+    majorWorks: [
+      {
+        title: "Tuhfetü'n-Nüzzâr fî Garâibi'l-Emsâr (er-Rıhle)",
+        note: "İbn Battûta'nın 29 yıllık dünya yolculuğunu İbn Cüzey'e dikte ettirerek bıraktığı tek ve ölümsüz seyahatnâme.",
+        url: "https://islamansiklopedisi.org.tr/ibn-battuta",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+    ],
+    summary:
+      "Yaklaşık 29 yıl boyunca 120.000 kilometreyi aşan yolculuğuyla 14. yüzyıl İslam dünyasının en canlı sosyal tarih tanığı.",
+    methodology:
+      "Anadolu Beylikleri, Altın Orda, Delhi Sultanlığı, Mali İmparatorluğu ve Çin limanlarındaki ahilik, vakıf, hukuk ve gündelik hayatı doğrudan gözlemle belgeledi.",
+    quote:
+      "Yolculuk insana önce sözü keser, sonra onu gördüğü şehirlerin ve milletlerin tarihini anlatan bir şahide dönüştürür.",
+  },
+  {
+    id: "katip-celebi",
+    accessionCode: "ALM.12",
+    name: "Kâtip Çelebi",
+    fullName: "Mustafa b. Abdullah (Hacı Halife)",
+    lifespanMiladi: "1609–1657",
+    lifespanHijri: "H. 1017–1067",
+    discipline: "Coğrafya ve Seyahat",
+    originCity: "İstanbul",
+    magnumOpus: "Keşfü'z-Zünûn & Cihannümâ",
+    majorWorks: [
+      {
+        title: "Keşfü'z-Zünûn an Esâmi'l-Kütüb ve'l-Fünûn",
+        note: "14.500'ü aşkın İslam klasiğini ve 300 kadar ilim dalını alfabetik olarak tanıtan dev bibliyografya ansiklopedisi.",
+        url: "https://islamansiklopedisi.org.tr/kesfuz-zunun",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "Cihannümâ",
+        note: "Doğu ve Batı haritacılığını sentezleyerek Osmanlı coğrafya yazımında yeni bir dönem başlatan büyük atlas eseri.",
+        url: "https://islamansiklopedisi.org.tr/cihannuma--katip-celebi",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "Mîzânü'l-Hak fî İhtiyâri'l-Ehak",
+        note: "17. yüzyıl Osmanlı toplumundaki dinî ve ilmî tartışmaları itidal ve akl-ı selim ölçüsüyle değerlendiren eser.",
+        url: "https://islamansiklopedisi.org.tr/mizanul-hak",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+    ],
+    summary:
+      "14.500'den fazla İslam klasiğini bibliyografik düzene kavuşturan, Doğu ve Batı coğrafya bilgisini sentezleyen Osmanlı alimi.",
+    methodology:
+      "İslam ilim mirasını sistematik bibliyografya ile kayıt altına alırken, Avrupa haritacılığından da yararlanarak eleştirel mukayese geleneğini canlandırdı.",
+    quote:
+      "İlimlerin ve kitapların tarihini bilmek, insanlığın aklî birikimini dağınıklıktan kurtarıp gelecek nesillere emanet etmektir.",
+  },
+  {
+    id: "buhari",
+    accessionCode: "ALM.13",
+    name: "İmam Buhârî",
+    fullName: "Ebû Abdullah Muhammed b. İsmail el-Buhârî",
+    lifespanMiladi: "810–870",
+    lifespanHijri: "H. 194–256",
+    discipline: "Hadis ve Sünnet",
+    originCity: "Buhara / Semerkand",
+    magnumOpus: "el-Câmiu's-Sahîh (Sahîh-i Buhârî) & et-Târîhu'l-Kebîr",
+    majorWorks: [
+      {
+        title: "el-Câmiu's-Sahîh (Sahîh-i Buhârî)",
+        note: "Yalnızca en yüksek sıhhat şartlarını taşıyan hadisleri bir araya getiren, Kütüb-i Sitte'nin ilk temel kaynağı.",
+        url: "https://islamansiklopedisi.org.tr/el-camius-sahih--buhari",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "et-Târîhu'l-Kebîr",
+        note: "On iki bini aşkın hadis râvisinin biyografisini ve cerh-ta'dil bilgisini kaydeden temel rical ansiklopedisi.",
+        url: "https://islamansiklopedisi.org.tr/et-tarihul-kebir",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "el-Edebü'l-Müfred",
+        note: "İslam ahlâkı, aile içi nezaket ve toplumsal görgü ilkelerine dair hadisleri müstakil olarak derleyen eser.",
+        url: "https://islamansiklopedisi.org.tr/el-edebul-mufred",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+    ],
+    summary:
+      "İslam ilim geleneğinde Kur'an-ı Kerim'den sonra en güvenilir kaynak kabul edilen Sahîh-i Buhârî'nin müellifi, büyük hadis ve rical alimi.",
+    methodology:
+      "Yalnızca sahih rivayetleri bir araya getirmeyi hedefleyen ilk müstakil eseri derledi; sened zincirinde iki ravinin yalnızca aynı çağda yaşamasını değil, bizzat görüşmüş olmasını (likâ şartı) aradı. Bab başlıklarıyla (terâcim) derin fıkhî istinbat geleneği kurdu.",
+    quote:
+      "Sahîh'ime yalnızca sıhhatinden kesin olarak emin olduğum rivayetleri aldım; her bir hadisi kaydetmeden önce en ince sened ve metin tenkidinden geçirdim.",
+  },
+  {
+    id: "muslim",
+    accessionCode: "ALM.14",
+    name: "İmam Müslim",
+    fullName: "Ebü'l-Hüseyin Müslim b. Haccâc el-Kuşeyrî",
+    lifespanMiladi: "821–875",
+    lifespanHijri: "H. 206–261",
+    discipline: "Hadis ve Sünnet",
+    originCity: "Nişabur",
+    magnumOpus: "el-Câmiu's-Sahîh (Sahîh-i Müslim)",
+    majorWorks: [
+      {
+        title: "el-Câmiu's-Sahîh (Sahîh-i Müslim)",
+        note: "Aynı hadisin tüm tarik ve lafız farklarını tek başlıkta toplayan, meşhur Mukaddime'siyle öne çıkan temel eser.",
+        url: "https://islamansiklopedisi.org.tr/el-camius-sahih--muslim",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "el-Künâ ve'l-Esmâ",
+        note: "Senedlerde isim veya künyeleriyle anılan râvilerin birbirine karıştırılmasını önlemek için yazılan rical kaynağı.",
+        url: "https://islamansiklopedisi.org.tr/esma-ve-kuna",
+        sourceLabel: "TDV İslâm Ansiklopedisi · Esmâ ve Künâ",
+      },
+      {
+        title: "Kitâbü't-Temyîz",
+        note: "Hadis rivayetlerindeki gizli kusurları (ilelü'l-hadîs) ve râvi yanılgılarını tespit yöntemini öğreten usul eseri.",
+        url: "https://islamansiklopedisi.org.tr/muslim-b-haccac",
+        sourceLabel: "TDV İslâm Ansiklopedisi · Müslim b. Haccâc",
+      },
+    ],
+    summary:
+      "Buhârî ile birlikte 'Sahîhayn' olarak anılan iki temel hadis külliyatından ikincisinin müellifi ve hadis usulünün sistemleştiricisi.",
+    methodology:
+      "Aynı konudaki hadislerin bütün farklı rivayet yollarını (tariklerini) tek bir bölüm altında toplayarak mukayeseli metin incelemesini kolaylaştırdı. Eserinin başında kaleme aldığı Mukaddime, hadis tenkidi ve isnad metodolojisinin kurucu metinlerindendir.",
+    quote:
+      "İsnad dinin bir parçasıdır; isnad olmasaydı dileyen dilediği sözü hakikat diye rivayet edebilirdi.",
+  },
+  {
+    id: "ebu-hanife",
+    accessionCode: "ALM.15",
+    name: "İmam Ebû Hanîfe",
+    fullName: "Nu'mân b. Sâbit el-Kûfî (İmâm-ı Âzam)",
+    lifespanMiladi: "699–767",
+    lifespanHijri: "H. 80–150",
+    discipline: "Dört Mezhep İmamı",
+    originCity: "Kûfe / Bağdat",
+    magnumOpus: "el-Fıkhu'l-Ekber & el-Âlim ve'l-Müteallim",
+    majorWorks: [
+      {
+        title: "el-Fıkhu'l-Ekber",
+        note: "Ehl-i Sünnet inanç esaslarını sistemli biçimde ortaya koyan, Mâtürîdî kelam geleneğinin kurucu akaid metni.",
+        url: "https://islamansiklopedisi.org.tr/el-fikhul-ekber",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "el-Âlim ve'l-Müteallim",
+        note: "Hoca-öğrenci diyaloğu biçiminde iman, amel ve akıl ilişkilerini temellendiren erken dönem kelam risalesi.",
+        url: "https://islamansiklopedisi.org.tr/el-alim-vel-muteallim",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "el-Vasıyye",
+        note: "İman, kader, sıfatlar ve ahiret inancına dair temel ilkeleri özetleyen on iki maddelik akaid metni.",
+        url: "https://islamansiklopedisi.org.tr/el-vasiyye",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+    ],
+    summary:
+      "Hanefî mezhebinin kurucusu, Kûfe rey ekolünün öncüsü ve İslam hukuk düşüncesini sistematik hale getiren büyük müctehid.",
+    methodology:
+      "Fıkhı bireysel fetva çizgisinden çıkarıp seçkin öğrencileriyle (İmam Ebû Yusuf, İmam Muhammed, İmam Züfer) yürüttüğü ilmî şûra meclisinde müzakere ederek kurumsallaştırdı; kıyas, istihsan ve örf ilkelerini hukuk metodolojisinin merkezine yerleştirdi.",
+    quote:
+      "Bu bizim ulaştığımız en isabetli görüştür; kim bundan daha güçlü bir delille gelirse hakka daha yakın olan odur.",
+  },
+  {
+    id: "imam-malik",
+    accessionCode: "ALM.16",
+    name: "İmam Mâlik",
+    fullName: "Ebû Abdullah Mâlik b. Enes el-Asbahî",
+    lifespanMiladi: "711–795",
+    lifespanHijri: "H. 93–179",
+    discipline: "Dört Mezhep İmamı",
+    originCity: "Medine",
+    magnumOpus: "el-Muvatta'",
+    majorWorks: [
+      {
+        title: "el-Muvatta'",
+        note: "Hadisleri fıkıh bablarına göre tasnif eden ve Medine ehlinin yaşayan uygulamasını belgeleyen ilk büyük külliyat.",
+        url: "https://islamansiklopedisi.org.tr/el-muvatta",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "el-Müdevvenetü'l-Kübrâ",
+        note: "İmam Mâlik'in fıkhî görüş ve fetvalarının talebesi İbnü'l-Kâsım ve Sahnûn kanalıyla derlenen ana hukuk kaynağı.",
+        url: "https://islamansiklopedisi.org.tr/el-mudevvenetul-kubra",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+    ],
+    summary:
+      "Mâlikî mezhebinin kurucusu, 'Dârü'l-Hicre İmamı' ve hadis ile fıkhı birleştiren en erken sistematik eserin müellifi.",
+    methodology:
+      "Medine toplumunun nesilden nesile aktarılan yaşayan uygulamasını (amel-i ehl-i Medîne) temel delillerden saydı; mesâlih-i mürsele (kamu yararı) ve sedd-i zerâi ilkeleriyle fıkhın toplumsal maslahat boyutunu geliştirdi.",
+    quote:
+      "Peygamber'in (s.a.v.) dışındaki herkesin sözü kabul de edilebilir, reddedilebilir de.",
+  },
+  {
+    id: "imam-safii",
+    accessionCode: "ALM.17",
+    name: "İmam Şâfiî",
+    fullName: "Ebû Abdullah Muhammed b. İdrîs eş-Şâfiî",
+    lifespanMiladi: "767–820",
+    lifespanHijri: "H. 150–204",
+    discipline: "Dört Mezhep İmamı",
+    originCity: "Gazze / Mekke / Kahire",
+    magnumOpus: "er-Risâle & el-Üm",
+    majorWorks: [
+      {
+        title: "er-Risâle",
+        note: "Fıkıh usulü ilmini bağımsız bir hukuk metodolojisi olarak kuran, Kitap-Sünnet-icmâ-kıyas sistematiğinin ilk eseri.",
+        url: "https://islamansiklopedisi.org.tr/er-risale--safii",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "el-Üm",
+        note: "İmam Şâfiî'nin Mısır dönemindeki olgunluk içtihatlarını (kavl-i cedîd) ihtiva eden temel fıkıh külliyatı.",
+        url: "https://islamansiklopedisi.org.tr/el-um",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "İhtilâfü'l-Hadîs",
+        note: "İlk bakışta birbiriyle çelişir görünen sahih hadislerin nasıl telif ve yorumlanacağını gösteren kurucu eser.",
+        url: "https://islamansiklopedisi.org.tr/muhteliful-hadis",
+        sourceLabel: "TDV İslâm Ansiklopedisi · Muhtelifü'l-Hadîs",
+      },
+    ],
+    summary:
+      "Şâfiî mezhebinin kurucusu ve fıkıh usulü ilmini bağımsız bir disiplin olarak ilk kez sistemleştiren büyük hukukçu.",
+    methodology:
+      "Hicaz hadis ekolü ile Irak rey ekolünü sentezleyerek Kitap, Sünnet, icmâ ve kıyas delillerinin hiyerarşisini er-Risâle'de kuramsallaştırdı; Bağdat (kavl-i kadîm) ve Mısır (kavl-i cedîd) dönemlerindeki içtihatlarıyla mekân-şart değişiminin fıkha etkisini gösterdi.",
+    quote:
+      "Benim görüşüm doğru olmakla birlikte yanlış olma ihtimali taşır; başkasının görüşü yanlış görünse de doğru olma ihtimali vardır.",
+  },
+  {
+    id: "ahmed-bin-hanbel",
+    accessionCode: "ALM.18",
+    name: "İmam Ahmed b. Hanbel",
+    fullName: "Ebû Abdullah Ahmed b. Muhammed b. Hanbel eş-Şeybânî",
+    lifespanMiladi: "780–855",
+    lifespanHijri: "H. 164–241",
+    discipline: "Dört Mezhep İmamı",
+    originCity: "Bağdat",
+    magnumOpus: "el-Müsned",
+    majorWorks: [
+      {
+        title: "el-Müsned",
+        note: "Yaklaşık otuz bin rivayeti sahâbe adlarına göre tasnif eden, müsned türünün en büyük hadis külliyatı.",
+        url: "https://islamansiklopedisi.org.tr/el-musned--ahmed-b-hanbel",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "Fedâilü's-Sahâbe",
+        note: "Sahâbenin faziletlerine ve erken İslam toplumunun ahlâkî örnekliğine dair rivayetleri toplayan eser.",
+        url: "https://islamansiklopedisi.org.tr/fezailus-sahabe",
+        sourceLabel: "TDV İslâm Ansiklopedisi",
+      },
+      {
+        title: "Kitâbü'z-Zühd",
+        note: "Peygamberler, sahâbe ve tâbiînin zühd, takvâ ve kanaat hayatına dair en erken dönem rivayet derlemesi.",
+        url: "https://islamansiklopedisi.org.tr/ahmed-b-hanbel",
+        sourceLabel: "TDV İslâm Ansiklopedisi · Ahmed b. Hanbel",
+      },
+    ],
+    summary:
+      "Hanbelî mezhebinin kurucusu, büyük muhaddis ve Abbasi dönemi Mihne sürecinde ilmî bağımsızlığın sembol şahsiyeti.",
+    methodology:
+      "Yaklaşık otuz bin rivayeti sahabe adlarına göre tasnif ettiği el-Müsned'i derledi; fıkıhta nassı ve sahabe fetvasını esas alıp zaruret bulunmadıkça reye başvurmayan metin merkezli bir hukuk yaklaşımı geliştirdi.",
+    quote:
+      "Beni, Mâlik'i, Şâfiî'yi veya Evzâî'yi körü körüne taklit etme; onların delillerini aldıkları ana kaynaktan al.",
+  },
+];
+
+export const CIVILIZATION_CENTERS: CivilizationCenter[] = [
+  {
+    id: "kurtuba",
+    name: "Kurtuba",
+    region: "Endülüs",
+    goldenEra: "8.–11. Yüzyıl",
+    x: 118,
+    y: 162,
+    institutions: ["Kurtuba Saray Kütüphanesi", "Kurtuba Ulu Camii", "Medînetü'z-Zehrâ"],
+    notableScholars: ["Zehrâvî", "İbn Hazm", "İbn Rüşd", "Abbas b. Firnas"],
+    description:
+      "10. yüzyılda Avrupa'nın en büyük şehri; sokak aydınlatması, su kanalları, 70'i aşkın kütüphanesi ve felsefe-tıp okullarıyla Batı İslam medeniyetinin kalbi.",
+  },
+  {
+    id: "kayrevan",
+    name: "Kayrevan",
+    region: "İfrîkıye (Tunus)",
+    goldenEra: "8.–11. Yüzyıl",
+    x: 245,
+    y: 215,
+    institutions: ["Kayrevan Ulu Camii", "Beytü'l-Hikme (Ağlebi)", "Maliki Fıkıh Okulu"],
+    notableScholars: ["Sahnûn", "İbnü'l-Cezzâr", "İbn Reşîk"],
+    description:
+      "Kuzey Afrika'nın ilk büyük ilim ve şehirleşme merkezi; Mağrib ve Sicilya arasındaki ticaret ve tıp geleneğinin köprüsü.",
+  },
+  {
+    id: "istanbul",
+    name: "İstanbul",
+    region: "Anadolu / Rumeli",
+    goldenEra: "15.–19. Yüzyıl",
+    x: 412,
+    y: 148,
+    institutions: ["Sahn-ı Seman", "Süleymaniye Külliyesi", "Osmanlı Devlet Arşivleri"],
+    notableScholars: ["Ali Kuşçu", "Mimar Sinan", "Kâtip Çelebi", "Takiyüddin"],
+    description:
+      "Erken modern İslam dünyasının idari, hukuki, mimari ve bibliyografik merkezi; Akdeniz ile Karadeniz'in kesişiminde küresel başkent.",
+  },
+  {
+    id: "kahire",
+    name: "Kahire",
+    region: "Mısır",
+    goldenEra: "10.–16. Yüzyıl",
+    x: 432,
+    y: 266,
+    institutions: ["el-Ezher Üniversitesi", "Kalavun Bimaristanı", "Dârülhikme"],
+    notableScholars: ["İbnü'l-Heysem", "İbn Haldun", "Makrîzî", "İbnü'n-Nefis"],
+    description:
+      "Fatımi, Eyyubi ve Memlük çağlarında Nil vadisinin ilim başkenti; Bağdat'ın 1258'deki yıkımından sonra İslam tarih yazıcılığının sığınağı.",
+  },
+  {
+    id: "sam",
+    name: "Şam",
+    region: "Bilâdüşşam",
+    goldenEra: "7.–14. Yüzyıl",
+    x: 486,
+    y: 212,
+    institutions: ["Emevi Camii", "Nureddin Bimaristanı", "Dârülhadis Medreseleri"],
+    notableScholars: ["İbn Asâkir", "İbn Teymiyye", "İbn Kesîr", "İbnü'ş-Şâtır"],
+    description:
+      "Emevi Hilafetinin başkenti, Eyyubi ve Memlük çağlarında hadis, tarih ve tıp eğitiminin önde gelen merkezi.",
+  },
+  {
+    id: "medine",
+    name: "Medine",
+    region: "Hicaz",
+    goldenEra: "7.–8. Yüzyıl",
+    x: 514,
+    y: 326,
+    institutions: ["Mescid-i Nebevî", "Suffe İlim Halkası", "Medine Fıkıh Okulu"],
+    notableScholars: ["İmam Malik", "Urve b. Zübeyr", "Saîd b. Müseyyeb"],
+    description:
+      "İlk İslam Devleti'nin başkenti, Hicrî takvimin başlangıç noktası; sünnet, siyer ve fıkıh geleneğinin ana kaynağı.",
+  },
+  {
+    id: "mekke",
+    name: "Mekke",
+    region: "Hicaz",
+    goldenEra: "7. Yüzyıl – Günümüz",
+    x: 525,
+    y: 368,
+    institutions: ["Mescid-i Harâm", "Haremeyn İlim Meclisleri"],
+    notableScholars: ["İbn Abbas", "Mücahid b. Cebr", "Atâ b. Ebî Rebâh"],
+    description:
+      "İslam'ın doğduğu manevi merkez ve her yıl tüm coğrafyalardan alimlerin, hacıların ve kitapların buluştuğu evrensel iletişim ağı.",
+  },
+  {
+    id: "bagdat",
+    name: "Bağdat",
+    region: "Irak",
+    goldenEra: "8.–13. Yüzyıl",
+    x: 562,
+    y: 222,
+    institutions: ["Beytü'l-Hikme", "Bağdat Nizamiyesi", "Mustansıriyye Medresesi"],
+    notableScholars: ["Harezmi", "İmam Taberî", "İmam Gazali", "Kindî"],
+    description:
+      "Abbasi Hilafetinin dairesel planlı başkenti; tercüme hareketi, cebir, hukuk ve tarih yazımında klasik İslam medeniyetinin zirve şehri.",
+  },
+  {
+    id: "nisabur",
+    name: "Nişabur",
+    region: "Horasan",
+    goldenEra: "9.–12. Yüzyıl",
+    x: 682,
+    y: 194,
+    institutions: ["Nişabur Nizamiyesi", "Beyhakiyye Medresesi"],
+    notableScholars: ["İmam Müslim", "Cüveynî", "Ömer Hayyam", "Ferîdüddin Attâr"],
+    description:
+      "Horasan'ın entelektüel kavşağı; kelam, hadis, matematik ve yüksek medrese mimarisinin erken dönem öncüsü.",
+  },
+  {
+    id: "semerkand",
+    name: "Semerkand",
+    region: "Maveraünnehir",
+    goldenEra: "9.–15. Yüzyıl",
+    x: 778,
+    y: 158,
+    institutions: ["Uluğ Bey Rasathanesi", "Registan Medreseleri", "Semerkand Kâğıt Atölyeleri"],
+    notableScholars: ["İmam Mâtürîdî", "Uluğ Bey", "Ali Kuşçu", "el-Kâşî"],
+    description:
+      "İpek Yolu'nun incisi; İslam dünyasına kâğıt üretiminin yayıldığı şehir ve 15. yüzyılda astronomi-matematiğin küresel merkezi.",
+  },
+];
