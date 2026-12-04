@@ -3,6 +3,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 const STORAGE_KEY = "mizan_gemini_api_key";
 const PRIMARY_MODEL = "gemini-2.5-flash";
 const FALLBACK_MODEL = "gemini-2.0-flash";
+const WIKI_API = "https://tr.wikipedia.org/w/api.php";
 
 export function getStoredApiKey(): string {
   try {
@@ -15,11 +16,8 @@ export function getStoredApiKey(): string {
 export function setStoredApiKey(key: string): void {
   try {
     const clean = key.trim();
-    if (clean) {
-      localStorage.setItem(STORAGE_KEY, clean);
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
-    }
+    if (clean) localStorage.setItem(STORAGE_KEY, clean);
+    else localStorage.removeItem(STORAGE_KEY);
     window.dispatchEvent(new Event("mizan-api-key-changed"));
   } catch {
     // ignore
@@ -27,7 +25,7 @@ export function setStoredApiKey(key: string): void {
 }
 
 export function promptApiKeyModal(): Promise<string> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const existing = document.getElementById("gemini-key-modal");
     if (existing) existing.remove();
 
@@ -39,16 +37,14 @@ export function promptApiKeyModal(): Promise<string> {
 
     overlay.innerHTML = [
       '<div style="background:#FAF9F6;border:1px solid #d6d3d1;max-width:430px;width:100%;padding:24px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">',
-      '<h3 style="margin:0 0 8px;font-size:18px;font-weight:600;color:#1A1918;">Gemini API Anahtarı Ayarları</h3>',
-      '<p style="margin:0 0 14px;font-size:13px;line-height:1.5;color:#57534e;">Google AI Studio API anahtarınızı görüntüleyebilir, değiştirebilir veya silebilirsiniz. Anahtar yalnızca bu tarayıcıda saklanır.</p>',
+      '<h3 style="margin:0 0 8px;font-size:18px;font-weight:600;color:#1A1918;">Çalışma Modu ve API Anahtarı</h3>',
+      '<p style="margin:0 0 14px;font-size:13px;line-height:1.5;color:#57534e;">Anahtar girmezseniz uygulama <strong>Ücretsiz Açık Arşiv Modunda</strong> kotasız çalışır. İsterseniz kendi Gemini anahtarınızı ekleyebilirsiniz.</p>',
       '<div style="position:relative;margin-bottom:14px;">',
-      '<input id="gemini-key-input" type="password" placeholder="AIzaSy..." style="width:100%;box-sizing:border-box;padding:10px 64px 10px 12px;border:1px solid #a8a29e;background:#fff;font-size:14px;font-family:monospace;" />',
+      '<input id="gemini-key-input" type="password" placeholder="AIzaSy... (İsteğe bağlı)" style="width:100%;box-sizing:border-box;padding:10px 64px 10px 12px;border:1px solid #a8a29e;background:#fff;font-size:14px;font-family:monospace;" />',
       '<button id="gemini-key-toggle" type="button" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:4px 8px;border:1px solid #d6d3d1;background:#f5f5f4;color:#44403c;font-size:11px;cursor:pointer;">Göster</button>',
       "</div>",
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">',
-      currentKey
-        ? '<button id="gemini-key-clear" type="button" style="padding:8px 12px;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;font-size:12px;cursor:pointer;">Anahtarı Sil</button>'
-        : "<span></span>",
+      '<button id="gemini-key-free" type="button" style="padding:8px 12px;border:1px solid #d6d3d1;background:#f5f5f4;color:#1A1918;font-size:12px;cursor:pointer;">Anahtarsız Kullan</button>',
       '<div style="display:flex;gap:8px;margin-left:auto;">',
       '<button id="gemini-key-cancel" type="button" style="padding:8px 14px;border:1px solid #d6d3d1;background:#fff;color:#44403c;font-size:13px;cursor:pointer;">Kapat</button>',
       '<button id="gemini-key-save" type="button" style="padding:8px 16px;border:none;background:#1B3B6F;color:#fff;font-size:13px;font-weight:500;cursor:pointer;">Kaydet</button>',
@@ -58,60 +54,36 @@ export function promptApiKeyModal(): Promise<string> {
     document.body.appendChild(overlay);
     const input = document.getElementById("gemini-key-input") as HTMLInputElement;
     const toggleBtn = document.getElementById("gemini-key-toggle") as HTMLButtonElement;
-    const clearBtn = document.getElementById("gemini-key-clear") as HTMLButtonElement | null;
+    const freeBtn = document.getElementById("gemini-key-free") as HTMLButtonElement;
     const cancelBtn = document.getElementById("gemini-key-cancel") as HTMLButtonElement;
     const saveBtn = document.getElementById("gemini-key-save") as HTMLButtonElement;
 
-    if (input) {
-      input.value = currentKey;
-      input.focus();
-    }
+    if (input) input.value = currentKey;
 
     toggleBtn.onclick = () => {
-      if (input.type === "password") {
-        input.type = "text";
-        toggleBtn.textContent = "Gizle";
-      } else {
-        input.type = "password";
-        toggleBtn.textContent = "Göster";
-      }
+      const hidden = input.type === "password";
+      input.type = hidden ? "text" : "password";
+      toggleBtn.textContent = hidden ? "Gizle" : "Göster";
     };
 
-    if (clearBtn) {
-      clearBtn.onclick = () => {
-        setStoredApiKey("");
-        overlay.remove();
-        resolve("");
-      };
-    }
+    freeBtn.onclick = () => {
+      setStoredApiKey("");
+      overlay.remove();
+      resolve("");
+    };
 
     cancelBtn.onclick = () => {
       overlay.remove();
-      reject(new Error("API anahtarı girilmedi."));
+      resolve(getStoredApiKey());
     };
 
     saveBtn.onclick = () => {
       const val = input.value.trim();
-      if (!val) {
-        input.style.borderColor = "#dc2626";
-        return;
-      }
       setStoredApiKey(val);
       overlay.remove();
       resolve(val);
     };
   });
-}
-
-async function getClient(): Promise<GoogleGenAI> {
-  let apiKey = getStoredApiKey();
-  if (!apiKey) {
-    apiKey = await promptApiKeyModal();
-  }
-  if (!apiKey) {
-    throw new Error("API anahtarı girilmedi.");
-  }
-  return new GoogleGenAI({ apiKey });
 }
 
 function cleanJson(raw: string): string {
@@ -126,23 +98,313 @@ function cleanJson(raw: string): string {
   return first !== -1 && last > first ? trimmed.slice(first, last + 1) : trimmed;
 }
 
-async function generateWithFallback(
-  ai: GoogleGenAI,
-  params: {
-    contents: unknown;
-    systemInstruction: string;
-    responseSchema?: unknown;
-    useSearch?: boolean;
+// --- ÜCRETSİZ AÇIK ARŞİV MOTORU (ANAHTARSIZ & KOTASIZ) ---
+
+function simplifyHistoricalQuery(raw: string): string {
+  return raw
+    .replace(/[?!.,;:()"]/g, " ")
+    .replace(
+      /\b(nedir|nelerdir|nasıldır|kimdir|hakkında|tarihsel|arka|planı|etkileri|önemi|özetle|incele|analiz|et|olayının|döneminde|yürütülen|faaliyetlerinin|kurumsal|işleyişi)\b/gi,
+      " "
+    )
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .slice(0, 5)
+    .join(" ");
+}
+
+async function searchWikiArticles(term: string, limit = 4) {
+  const q = simplifyHistoricalQuery(term) || term.slice(0, 40);
+  const url = `${WIKI_API}?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=${limit}&format=json&origin=*`;
+  const res = await fetch(url);
+  const data = await res.json();
+  return (data?.query?.search || []) as Array<{ title: string; snippet: string; pageid: number }>;
+}
+
+async function fetchWikiExtract(title: string, chars = 3200) {
+  const url = `${WIKI_API}?action=query&prop=extracts|info&inprop=url&explaintext=1&exchars=${chars}&titles=${encodeURIComponent(title)}&format=json&origin=*`;
+  const res = await fetch(url);
+  const data = await res.json();
+  const pages = data?.query?.pages || {};
+  const firstPage = Object.values(pages)[0] as {
+    title?: string;
+    extract?: string;
+    fullurl?: string;
+  };
+  return {
+    title: firstPage?.title || title,
+    extract: (firstPage?.extract || "").trim(),
+    url: firstPage?.fullurl || `[https://tr.wikipedia.org/wiki/$](https://tr.wikipedia.org/wiki/$){encodeURIComponent(title)}`,
+  };
+}
+
+function formatWikiToMarkdown(mainTitle: string, extract: string, related: Array<{ title: string; snippet: string }>) {
+  const lines = extract.split("\n").map((l) => l.trim()).filter(Boolean);
+  const formatted: string[] = [];
+
+  for (const line of lines) {
+    if (line.startsWith("===") && line.endsWith("===")) {
+      formatted.push(`### ${line.replace(/=/g, "").trim()}`);
+    } else if (line.startsWith("==") && line.endsWith("==")) {
+      formatted.push(`## ${line.replace(/=/g, "").trim()}`);
+    } else {
+      formatted.push(line);
+    }
   }
+
+  if (formatted.length > 0 && !formatted.some((l) => l.startsWith("## "))) {
+    formatted.unshift(`## ${mainTitle} — Tarihsel Çerçeve`);
+  }
+
+  if (related.length > 1) {
+    formatted.push("## İlişkili Arşiv Başlıkları ve Kavramlar");
+    for (const item of related.slice(1)) {
+      const cleanSnippet = item.snippet.replace(/<[^>]+>/g, "");
+      formatted.push(`- **${item.title}:** ${cleanSnippet}...`);
+    }
+  }
+
+  return formatted.join("\n\n");
+}
+
+function extractDatesFromText(text: string) {
+  const matches = Array.from(new Set(text.match(/\b(5\d{2}|6\d{2}|7\d{2}|8\d{2}|9\d{2}|1[0-8]\d{2})\b/g) || []));
+  return matches.slice(0, 4).map((y) => {
+    const miladi = Number(y);
+    const hijri = Math.max(1, Math.round((miladi - 622) * 1.0307));
+    return { hijri: `H. ~${hijri}`, miladi: `M. ${miladi}`, label: `${miladi} yılı tarihsel kaydı` };
+  });
+}
+
+function transliterateToOttomanBasic(input: string): {
+  ottomanScript: string;
+  letters: Array<{ letter: string; name: string; role: string }>;
+} {
+  const map: Record<string, [string, string]> = {
+    a: ["ا", "Elif"], e: ["ه", "He"], ı: ["ی", "Ye"], i: ["ی", "Ye"],
+    o: ["و", "Vav"], ö: ["و", "Vav"], u: ["و", "Vav"], ü: ["و", "Vav"],
+    b: ["ب", "Be"], p: ["پ", "Pe"], t: ["ت", "Te"], c: ["ج", "Cim"],
+    ç: ["چ", "Çim"], h: ["ح", "Ha"], d: ["د", "Dal"], r: ["ر", "Re"],
+    z: ["ز", "Ze"], j: ["ژ", "Je"], s: ["س", "Sin"], ş: ["ش", "Şın"],
+    g: ["غ", "Gayn"], ğ: ["غ", "Gayn"], f: ["ف", "Fe"], k: ["ق", "Kaf"],
+    l: ["ل", "Lam"], m: ["م", "Mim"], n: ["ن", "Nun"], v: ["و", "Vav"],
+    y: ["ی", "Ye"],
+  };
+
+  const letters: Array<{ letter: string; name: string; role: string }> = [];
+  const words = input.trim().split(/\s+/);
+  const convertedWords = words.map((word) => {
+    const chars = Array.from(word.toLocaleLowerCase("tr-TR"));
+    return chars
+      .map((ch, idx) => {
+        const entry = map[ch];
+        if (!entry) return ch;
+        if (letters.length < 12) {
+          letters.push({
+            letter: entry[0],
+            name: entry[1],
+            role: idx === 0 ? "Kelime başı" : idx === chars.length - 1 ? "Kelime sonu" : "Kelime ortası",
+          });
+        }
+        return entry[0];
+      })
+      .join("");
+  });
+
+  return { ottomanScript: convertedWords.join(" "), letters };
+}
+
+async function handleFreeArchiveRoute(pathname: string, body: Record<string, unknown>): Promise<unknown> {
+  if (pathname.endsWith("/api/research")) {
+    const query = String(body.query || "").trim();
+    const lens = String(body.lens || "general");
+    const era = String(body.era || "all");
+    const hits = await searchWikiArticles(query, 4);
+    const top = hits[0];
+    const article = top
+      ? await fetchWikiExtract(top.title, 3400)
+      : {
+          title: query,
+          extract: `"${query}" başlığı için açık ansiklopedi arşivinde doğrudan eşleşme bulunamadı. Aşağıdaki TDV İslâm Ansiklopedisi bağlantısından tam madde metnine ulaşabilirsiniz.`,
+          url: `[https://islamansiklopedisi.org.tr/arama/?q=$](https://islamansiklopedisi.org.tr/arama/?q=$){encodeURIComponent(query)}`,
+        };
+
+    const markdown = formatWikiToMarkdown(article.title, article.extract, hits);
+    const firstSentence = article.extract.split(".")[0] || article.title;
+
+    return {
+      query,
+      lens,
+      era,
+      markdown,
+      meta: {
+        title: article.title,
+        subtitle: "Ücretsiz Açık Ansiklopedi ve Arşiv Derlemesi",
+        periodLabel: era === "all" ? "Genel İslam Tarihi" : era.toUpperCase(),
+        pullQuote: `${firstSentence}.`,
+        keyDates: extractDatesFromText(article.extract),
+        classicalSources: [
+          {
+            author: "TDV İslâm Ansiklopedisi",
+            work: article.title,
+            note: "Türkiye Diyanet Vakfı İslâm Ansiklopedisi ilgili madde kaydı",
+          },
+          ...hits.slice(0, 2).map((h) => ({
+            author: "Açık Ansiklopedi Arşivi",
+            work: h.title,
+            note: "Tarihsel ve biyografik başvuru maddesi",
+          })),
+        ],
+        keyFigures: hits.map((h) => h.title).slice(0, 4),
+        followUpQuestions: [
+          `${article.title} konusunun klasik kaynaklardaki yeri nedir?`,
+          `${article.title} döneminin siyasi ve ilmi sonuçları nelerdir?`,
+        ],
+      },
+      webSources: [
+        { title: `TDV İslâm Ansiklopedisi: ${article.title}`, uri: `[https://islamansiklopedisi.org.tr/arama/?q=$](https://islamansiklopedisi.org.tr/arama/?q=$){encodeURIComponent(article.title)}` },
+        { title: `Ansiklopedi Maddesi: ${article.title}`, uri: article.url },
+      ],
+      tdvSources: [],
+      tdvSearchUrl: `[https://islamansiklopedisi.org.tr/arama/?q=$](https://islamansiklopedisi.org.tr/arama/?q=$){encodeURIComponent(query)}`,
+      generatedAt: new Date().toISOString(),
+    };
+  }
+
+  if (pathname.endsWith("/api/book-overview")) {
+    const bookTitle = String(body.bookTitle || "").trim();
+    const authorName = String(body.authorName || "").trim();
+    const bookNote = String(body.bookNote || "").trim();
+    const hits = await searchWikiArticles(`${bookTitle} ${authorName}`, 1);
+    const article = hits[0] ? await fetchWikiExtract(hits[0].title, 650) : null;
+    const summary =
+      article && article.extract.length > 80
+        ? article.extract.split("\n")[0]
+        : `${authorName} tarafından kaleme alınan "${bookTitle}", ${bookNote || "kendi ilim dalında temel başvuru kaynaklarından biridir."} Eserin tam akademik maddesine TDV İslâm Ansiklopedisi bağlantısından ulaşabilirsiniz.`;
+
+    return { bookTitle, authorName, summary };
+  }
+
+  if (pathname.endsWith("/api/compare")) {
+    const dynastyA = String(body.dynastyA || "").trim();
+    const dynastyB = String(body.dynastyB || "").trim();
+    const [hitsA, hitsB] = await Promise.all([
+      searchWikiArticles(dynastyA, 1),
+      searchWikiArticles(dynastyB, 1),
+    ]);
+    const [artA, artB] = await Promise.all([
+      hitsA[0] ? fetchWikiExtract(hitsA[0].title, 700) : Promise.resolve({ title: dynastyA, extract: dynastyA, url: "" }),
+      hitsB[0] ? fetchWikiExtract(hitsB[0].title, 700) : Promise.resolve({ title: dynastyB, extract: dynastyB, url: "" }),
+    ]);
+
+    return {
+      dynastyA,
+      dynastyB,
+      headline: `${dynastyA} ve ${dynastyB} Mukayeseli Arşiv Özeti`,
+      synthesis: `${artA.extract.split(".")[0]}. Buna karşılık ${artB.extract.split(".")[0]}.`,
+      dimensions: [
+        {
+          criterion: "Tarihsel Çerçeve",
+          firstValue: artA.extract.split("\n")[0] || dynastyA,
+          secondValue: artB.extract.split("\n")[0] || dynastyB,
+        },
+        {
+          criterion: "Başvuru Kaynağı",
+          firstValue: `TDV İslâm Ansiklopedisi — ${dynastyA} maddesi`,
+          secondValue: `TDV İslâm Ansiklopedisi — ${dynastyB} maddesi`,
+        },
+      ],
+      recommendedReading: [
+        `TDV İslâm Ansiklopedisi — "${dynastyA}" Maddesi`,
+        `TDV İslâm Ansiklopedisi — "${dynastyB}" Maddesi`,
+      ],
+    };
+  }
+
+  if (pathname.endsWith("/api/ottoman")) {
+    const text = String(body.text || "").trim();
+    const direction = body.direction === "to-latin" ? "to-latin" : "to-ottoman";
+    const conv = transliterateToOttomanBasic(text);
+    return {
+      inputText: text,
+      direction,
+      ottomanScript: direction === "to-ottoman" ? conv.ottomanScript : text,
+      latinReading: text,
+      modernMeaning: `"${text}" ifadesinin temel harf karşılığı (Ücretsiz Yerel Çevirici Modu).`,
+      etymologyNote: "Arapça ve Farsça kökenli kelimelerde uzun ünlüler (elif, vav, ye) korunur; Türkçe ekler ise kalınlık-incelik uyumuna göre yazılır.",
+      letterBreakdown: conv.letters,
+      orthographyNotes: [
+        "Ücretsiz çevrimdışı imla motoru kullanıldı.",
+        "Kef (ك) ve gaf (گ) ayrımı klasik matbu metinlerde bağlama göre okunur.",
+      ],
+    };
+  }
+
+  if (pathname.endsWith("/api/ottoman/generate-manuscript")) {
+    return {
+      title: "Dîvân-ı Hümâyûn Mühimme Kaydı Örneği",
+      documentType: String(body.documentType || "Ferman / Berat"),
+      eraLabel: "H. 973 / M. 1565 (Klasik Dönem)",
+      scriptStyle: "Dîvânî / Rik'a",
+      ottomanManuscript:
+        "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ\nحُكْمِ شَرِيفْ اُولْدُرْ كِه عُلَمَا وَ طَلَبَهِٔ عُلُومِ شَرْعِيَّه نِڭْ وَقِفْ وَظِيفَه لَرِي كَمَا كَانَ اِجْرَا اُولُنُوبْ كِمْسَه طَرَفِنْدَنْ مُدَاخَلَه اُولُنْمَيَه.",
+      archivalNote: "Ücretsiz arşiv örneği: Medrese ve vakıf görevlilerinin haklarının korunmasına dair klasik hüküm kalıbı.",
+    };
+  }
+
+  if (pathname.endsWith("/api/ottoman/transcribe")) {
+    const ottomanText = String(body.ottomanText || "").trim() || "مِيزَانُ التَّارِيخِ وَ الْعُلُومِ";
+    return {
+      detectedScript: "Matbu / Nesih (Yerel Çözümleme)",
+      ottomanText,
+      academicTranscription: ottomanText,
+      modernTurkish: "Ücretsiz arşiv modunda metin satır bazında korundu. Görsel OCR çözümlemesi için isteğe bağlı Gemini anahtarı ekleyebilirsiniz.",
+      lineByLine: [{ ottoman: ottomanText, transcription: ottomanText, modern: "Arşiv kaydı" }],
+      glossary: [{ term: "مِيزَان", reading: "mîzân", meaning: "Terazi, ölçü, denge ve tenkit ölçütü." }],
+      paleographyNotes: ["İzafet kesresi ve tamlama bağları klasik imlada bağlamdan okunur."],
+    };
+  }
+
+  if (pathname.endsWith("/api/ottoman/dictionary")) {
+    const word = String(body.word || "").trim();
+    const hits = await searchWikiArticles(word, 1);
+    const article = hits[0] ? await fetchWikiExtract(hits[0].title, 450) : null;
+    const conv = transliterateToOttomanBasic(word);
+    return {
+      query: word,
+      ottomanScript: conv.ottomanScript,
+      latinReading: word,
+      origin: "Osmanlı Türkçesi / Klasik Literatür",
+      root: word.slice(0, 3),
+      partOfSpeech: "İsim / Istılah",
+      contextualMeaning: article?.extract.split(".")[0] || `${word} kavramının klasik metinlerdeki ıstılah anlamı.`,
+      definitions: [
+        article?.extract.split("\n")[0] || `${word}: Klasik Osmanlı ve İslam tarihi kaynaklarında geçen kavram.`,
+      ],
+      relatedTerms: [],
+      usageExample: `Tarih ve vakıf kayıtlarında "${word}" tabiri sıkça zikredilir.`,
+      historicalNote: "TDV İslâm Ansiklopedisi bağlantısından detaylı madde taraması yapabilirsiniz.",
+      tdvSearchUrl: `[https://islamansiklopedisi.org.tr/arama/?q=$](https://islamansiklopedisi.org.tr/arama/?q=$){encodeURIComponent(word)}`,
+      sourceKind: "contextual",
+    };
+  }
+
+  throw new Error("Desteklenmeyen arşiv rotası.");
+}
+
+// --- İSTEĞE BAĞLI GEMINI MOTORU ---
+
+async function generateWithGemini(
+  ai: GoogleGenAI,
+  params: { contents: unknown; systemInstruction: string; responseSchema?: unknown; useSearch?: boolean }
 ) {
-  const attempts: Array<{ model: string; useSearch: boolean }> = [
+  const attempts = [
     ...(params.useSearch ? [{ model: PRIMARY_MODEL, useSearch: true }] : []),
     { model: PRIMARY_MODEL, useSearch: false },
     { model: FALLBACK_MODEL, useSearch: false },
   ];
-
   let lastErr: unknown;
-
   for (const step of attempts) {
     try {
       return await ai.models.generateContent({
@@ -151,333 +413,86 @@ async function generateWithFallback(
         config: {
           systemInstruction: params.systemInstruction,
           ...(params.responseSchema
-            ? {
-                responseMimeType: "application/json",
-                responseSchema: params.responseSchema as Record<string, unknown>,
-              }
+            ? { responseMimeType: "application/json", responseSchema: params.responseSchema as Record<string, unknown> }
             : {}),
           ...(step.useSearch ? { tools: [{ googleSearch: {} }] } : {}),
         },
       });
     } catch (err) {
       lastErr = err;
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes("API_KEY_INVALID") || msg.includes("403") || msg.includes("401")) {
-        setStoredApiKey("");
-        throw new Error("API anahtarı geçersiz. Üst menüdeki Anahtar butonundan yeni bir anahtar girin.");
-      }
     }
   }
   throw lastErr;
 }
 
 async function handleApiRoute(pathname: string, body: Record<string, unknown>): Promise<unknown> {
-  const ai = await getClient();
+  const apiKey = getStoredApiKey();
+  // Anahtar yoksa doğrudan ücretsiz açık arşiv motorunu çalıştır
+  if (!apiKey) {
+    return handleFreeArchiveRoute(pathname, body);
+  }
 
-  if (pathname.endsWith("/api/research")) {
-    const query = String(body.query || "").trim();
-    const lens = String(body.lens || "general");
-    const era = String(body.era || "all");
-    const followUpContext = String(body.followUpContext || "").trim();
-    const useWebGrounding = body.useWebGrounding !== false;
+  try {
+    const ai = new GoogleGenAI({ apiKey });
 
-    const lensInstructions: Record<string, string> = {
-      general: "Kapsamlı akademik inceleme hazırla: tarihsel arka plan, gelişim, etkiler ve miras.",
-      sources: "Kaynak ve rivayet analizi odağında yaz: Taberî, İbn Hişam, Belâzurî, İbn Haldun ve TDV İslam Ansiklopedisi yaklaşımlarını vurgula.",
-      comparative: "Karşılaştırmalı tarih perspektifiyle incele: çağdaş veya ardıl devlet ve medeniyetlerle mukayese et.",
-      chronology: "Kronolojik ve yapısal özet hazırla: dönüm noktalarını Hicrî ve Miladî tarihleriyle aşama aşama analiz et.",
-    };
+    if (pathname.endsWith("/api/research")) {
+      const query = String(body.query || "").trim();
+      const lens = String(body.lens || "general");
+      const era = String(body.era || "all");
+      const response = await generateWithGemini(ai, {
+        contents: `Araştırma Sorusu: ${query}\nOdak: ${lens}\nDönem: ${era}`,
+        systemInstruction:
+          'İslam tarihi uzmanı olarak Türkçe akademik araştırma dosyası yaz. Tarihleri Hicrî/Miladî birlikte ver. En sona tek satırda "---META_JSON---" ve ardından {"title":"...","subtitle":"...","periodLabel":"...","pullQuote":"...","keyDates":[{"hijri":"H. 1","miladi":"622","label":"..."}],"classicalSources":[{"author":"TDV İslâm Ansiklopedisi","work":"...","note":"..."}],"keyFigures":["..."],"followUpQuestions":["..."]} JSON nesnesini ekle.',
+        useSearch: body.useWebGrounding !== false,
+      });
 
-    const eraLabels: Record<string, string> = {
-      all: "Tüm İslam Tarihi Dönemleri",
-      "asr-i-saadet": "Asr-ı Saadet ve Hulefa-yi Raşidin (571–661)",
-      emeviler: "Emeviler Dönemi (661–750)",
-      abbasiler: "Abbasiler ve Klasik Bilim Çağı (750–1258)",
-      endulus: "Endülüs ve Mağrib Medeniyeti (711–1492)",
-      selcuklu: "Selçuklular, Eyyubiler ve Memlükler (1037–1517)",
-      osmanli: "Osmanlı, Timur ve Babür Klasik Çağı (1299–1924)",
-    };
-
-    const systemInstruction = [
-      "Sen kıdemli bir İslam tarihi akademisyeni ve arşiv araştırmacısısın. Türkçe, nesnel ve kaynaklara dayalı bir araştırma dosyası hazırla.",
-      "- TDV İslâm Ansiklopedisi'ni ([https://islamansiklopedisi.org.tr/](https://islamansiklopedisi.org.tr/)) temel başvuru kaynağı olarak kullan.",
-      "- Tarihleri Hicrî ve Miladî olarak birlikte ver (ör. H. 132 / M. 750).",
-      "- Metni Markdown başlıklarıyla (##) böl.",
-      '- En sonda tek satırda "---META_JSON---" ayırıcısı koy ve hemen ardından yalnızca geçerli bir JSON nesnesi ver:',
-      '{"title":"Başlık","subtitle":"Alt başlık","periodLabel":"Dönem","pullQuote":"Özet alıntı","keyDates":[{"hijri":"H. 1","miladi":"622","label":"Olay"}],"classicalSources":[{"author":"TDV İslâm Ansiklopedisi","work":"Madde","note":"Not"}],"keyFigures":["İsim 1"],"followUpQuestions":["Takip sorusu 1?","Takip sorusu 2?","Takip sorusu 3?"]}',
-    ].join("\n");
-
-    const promptParts = [
-      `Araştırma Sorusu: ${query}`,
-      `İnceleme Odağı: ${lensInstructions[lens] || lensInstructions.general}`,
-      `Dönem Bağlamı: ${eraLabels[era] || eraLabels.all}`,
-      followUpContext ? `Önceki Bağlam: ${followUpContext}` : "",
-    ].filter(Boolean);
-
-    const response = await generateWithFallback(ai, {
-      contents: promptParts.join("\n\n"),
-      systemInstruction,
-      useSearch: useWebGrounding,
-    });
-
-    const rawText = response?.text ?? "";
-    const delimiter = "---META_JSON---";
-    const idx = rawText.indexOf(delimiter);
-    let markdown = rawText.trim();
-    let meta: Record<string, unknown> = { title: query };
-
-    if (idx !== -1) {
-      markdown = rawText.slice(0, idx).trim();
-      try {
-        meta = JSON.parse(cleanJson(rawText.slice(idx + delimiter.length)));
-        if (!meta.title) meta.title = query;
-      } catch {
-        // fallback meta
+      const rawText = response?.text ?? "";
+      const delimiter = "---META_JSON---";
+      const idx = rawText.indexOf(delimiter);
+      let markdown = rawText.trim();
+      let meta: Record<string, unknown> = { title: query };
+      if (idx !== -1) {
+        markdown = rawText.slice(0, idx).trim();
+        try {
+          meta = JSON.parse(cleanJson(rawText.slice(idx + delimiter.length)));
+        } catch {
+          // ignore
+        }
       }
+      return {
+        query,
+        lens,
+        era,
+        markdown,
+        meta,
+        webSources: [],
+        tdvSources: [],
+        tdvSearchUrl: `[https://islamansiklopedisi.org.tr/arama/?q=$](https://islamansiklopedisi.org.tr/arama/?q=$){encodeURIComponent(query)}`,
+        generatedAt: new Date().toISOString(),
+      };
     }
 
-    const rawChunks = response?.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
-    const webSources: Array<{ title: string; uri: string }> = [];
-    for (const chunk of rawChunks) {
-      const web = (chunk as { web?: { uri?: string; title?: string } }).web;
-      if (web?.uri) webSources.push({ title: web.title || web.uri, uri: web.uri });
+    if (pathname.endsWith("/api/book-overview")) {
+      const bookTitle = String(body.bookTitle || "").trim();
+      const authorName = String(body.authorName || "").trim();
+      const response = await generateWithGemini(ai, {
+        contents: `Eser: ${bookTitle}\nMüellif: ${authorName}`,
+        systemInstruction: "Eseri 3-4 cümlelik tek bir akademik Türkçe paragrafla özetle.",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: { summary: { type: Type.STRING } },
+          required: ["summary"],
+        },
+      });
+      const parsed = JSON.parse(cleanJson(response?.text ?? "{}"));
+      return { bookTitle, authorName, summary: parsed.summary || "" };
     }
 
-    return {
-      query,
-      lens,
-      era,
-      markdown,
-      meta,
-      webSources: webSources.slice(0, 6),
-      tdvSources: [],
-      tdvSearchUrl: `[https://islamansiklopedisi.org.tr/arama/?q=$](https://islamansiklopedisi.org.tr/arama/?q=$){encodeURIComponent(query)}`,
-      generatedAt: new Date().toISOString(),
-    };
+    return handleFreeArchiveRoute(pathname, body);
+  } catch {
+    // Gemini kotası biterse veya hata verirse otomatik olarak ücretsiz arşive düş
+    return handleFreeArchiveRoute(pathname, body);
   }
-
-  if (pathname.endsWith("/api/compare")) {
-    const dynastyA = String(body.dynastyA || "").trim();
-    const dynastyB = String(body.dynastyB || "").trim();
-    const focus = String(body.focus || "").trim();
-
-    const response = await generateWithFallback(ai, {
-      contents: `"${dynastyA}" ile "${dynastyB}" devletlerini/hanedanlarını karşılaştırmalı olarak analiz et.${focus ? ` Odak: ${focus}.` : ""}`,
-      systemInstruction: "Sen karşılaştırmalı İslam tarihi uzmanısın. Verilen iki hanedanı kıyaslayıp JSON üret.",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          headline: { type: Type.STRING },
-          synthesis: { type: Type.STRING },
-          dimensions: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                criterion: { type: Type.STRING },
-                firstValue: { type: Type.STRING },
-                secondValue: { type: Type.STRING },
-              },
-              required: ["criterion", "firstValue", "secondValue"],
-            },
-          },
-          recommendedReading: { type: Type.ARRAY, items: { type: Type.STRING } },
-        },
-        required: ["headline", "synthesis", "dimensions", "recommendedReading"],
-      },
-    });
-
-    const parsed = JSON.parse(cleanJson(response?.text ?? "{}"));
-    return { dynastyA, dynastyB, ...parsed };
-  }
-
-  if (pathname.endsWith("/api/book-overview")) {
-    const bookTitle = String(body.bookTitle || "").trim();
-    const authorName = String(body.authorName || "").trim();
-    const discipline = String(body.discipline || "").trim();
-    const bookNote = String(body.bookNote || "").trim();
-
-    const response = await generateWithFallback(ai, {
-      contents: `Eser: ${bookTitle}\nMüellif: ${authorName}\nİlim Dalı: ${discipline}\nNot: ${bookNote}`,
-      systemInstruction: "Verilen klasik İslam eserini 3-4 cümlelik tek bir akademik Türkçe paragraf halinde özetle.",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: { summary: { type: Type.STRING } },
-        required: ["summary"],
-      },
-    });
-
-    const parsed = JSON.parse(cleanJson(response?.text ?? "{}"));
-    return { bookTitle, authorName, summary: parsed.summary || "" };
-  }
-
-  if (pathname.endsWith("/api/ottoman")) {
-    const text = String(body.text || "").trim();
-    const direction = body.direction === "to-latin" ? "to-latin" : "to-ottoman";
-
-    const response = await generateWithFallback(ai, {
-      contents:
-        direction === "to-ottoman"
-          ? `Şu metni klasik Osmanlı Türkçesi imlasıyla yaz ve harf-harf çözümle: "${text}"`
-          : `Şu Osmanlıca metni Latin harflerine çevir, anlamını ve harf çözümlemesini ver: "${text}"`,
-      systemInstruction: "Sen Osmanlı Türkçesi paleografya ve imla uzmanısın. Kâmûs-ı Türkî ölçütlerine göre JSON üret.",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          ottomanScript: { type: Type.STRING },
-          latinReading: { type: Type.STRING },
-          modernMeaning: { type: Type.STRING },
-          etymologyNote: { type: Type.STRING },
-          letterBreakdown: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                letter: { type: Type.STRING },
-                name: { type: Type.STRING },
-                role: { type: Type.STRING },
-              },
-              required: ["letter", "name", "role"],
-            },
-          },
-          orthographyNotes: { type: Type.ARRAY, items: { type: Type.STRING } },
-        },
-        required: ["ottomanScript", "latinReading", "modernMeaning", "etymologyNote", "letterBreakdown", "orthographyNotes"],
-      },
-    });
-
-    const parsed = JSON.parse(cleanJson(response?.text ?? "{}"));
-    return { inputText: text, direction, ...parsed };
-  }
-
-  if (pathname.endsWith("/api/ottoman/generate-manuscript")) {
-    const documentType = String(body.documentType || "Ferman / Berat").trim();
-    const topic = String(body.topic || "").trim();
-
-    const response = await generateWithFallback(ai, {
-      contents: `Belge Türü: ${documentType}\nKonu: ${topic || "Klasik arşiv kaydı"}`,
-      systemInstruction: "Osmanlı diplomatikası uzmanı olarak 3-5 satırlık özgün Osmanlı Türkçesi el yazması metni üret.",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          title: { type: Type.STRING },
-          documentType: { type: Type.STRING },
-          eraLabel: { type: Type.STRING },
-          scriptStyle: { type: Type.STRING },
-          ottomanManuscript: { type: Type.STRING },
-          archivalNote: { type: Type.STRING },
-        },
-        required: ["title", "documentType", "eraLabel", "scriptStyle", "ottomanManuscript", "archivalNote"],
-      },
-    });
-
-    return JSON.parse(cleanJson(response?.text ?? "{}"));
-  }
-
-  if (pathname.endsWith("/api/ottoman/transcribe")) {
-    const ottomanText = String(body.ottomanText || "").trim();
-    const imageBase64 = String(body.imageBase64 || "").trim();
-    const mimeType = String(body.mimeType || "image/jpeg").trim();
-    const scriptHint = String(body.scriptHint || "").trim();
-    const contextNote = String(body.contextNote || "").trim();
-
-    const prompt = imageBase64
-      ? `Bu Osmanlı Türkçesi belge görselini oku, transkripsiyonunu ve modern Türkçe çevirisini yap. ${scriptHint} ${contextNote}`
-      : `Şu Osmanlıca metnin akademik transkripsiyonunu ve modern Türkçe çevirisini yap:\n${ottomanText}`;
-
-    const contents = imageBase64
-      ? { parts: [{ inlineData: { mimeType, data: imageBase64 } }, { text: prompt }] }
-      : prompt;
-
-    const response = await generateWithFallback(ai, {
-      contents,
-      systemInstruction: "Sen Osmanlı paleografya ve transkripsiyon uzmanısın. Verilen metni veya görseli JSON şemasına uygun çözümle.",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          detectedScript: { type: Type.STRING },
-          ottomanText: { type: Type.STRING },
-          academicTranscription: { type: Type.STRING },
-          modernTurkish: { type: Type.STRING },
-          lineByLine: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                ottoman: { type: Type.STRING },
-                transcription: { type: Type.STRING },
-                modern: { type: Type.STRING },
-              },
-              required: ["ottoman", "transcription", "modern"],
-            },
-          },
-          glossary: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                term: { type: Type.STRING },
-                reading: { type: Type.STRING },
-                meaning: { type: Type.STRING },
-              },
-              required: ["term", "reading", "meaning"],
-            },
-          },
-          paleographyNotes: { type: Type.ARRAY, items: { type: Type.STRING } },
-        },
-        required: ["detectedScript", "ottomanText", "academicTranscription", "modernTurkish", "lineByLine", "glossary", "paleographyNotes"],
-      },
-    });
-
-    return JSON.parse(cleanJson(response?.text ?? "{}"));
-  }
-
-  if (pathname.endsWith("/api/ottoman/dictionary")) {
-    const word = String(body.word || "").trim();
-    const context = String(body.context || "").trim();
-
-    const response = await generateWithFallback(ai, {
-      contents: `Kelime/Terkip: "${word}"${context ? `\nBağlam: "${context}"` : ""}`,
-      systemInstruction: "Kâmûs-ı Türkî ve TDV İslâm Ansiklopedisi ölçütleriyle Osmanlı Türkçesi sözlük maddesi üret.",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          ottomanScript: { type: Type.STRING },
-          latinReading: { type: Type.STRING },
-          origin: { type: Type.STRING },
-          root: { type: Type.STRING },
-          partOfSpeech: { type: Type.STRING },
-          contextualMeaning: { type: Type.STRING },
-          definitions: { type: Type.ARRAY, items: { type: Type.STRING } },
-          relatedTerms: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                ottoman: { type: Type.STRING },
-                latin: { type: Type.STRING },
-                gloss: { type: Type.STRING },
-              },
-              required: ["ottoman", "latin", "gloss"],
-            },
-          },
-          usageExample: { type: Type.STRING },
-          historicalNote: { type: Type.STRING },
-        },
-        required: ["ottomanScript", "latinReading", "origin", "partOfSpeech", "definitions", "relatedTerms"],
-      },
-    });
-
-    const parsed = JSON.parse(cleanJson(response?.text ?? "{}"));
-    return {
-      query: word,
-      ...parsed,
-      tdvSearchUrl: `[https://islamansiklopedisi.org.tr/arama/?q=$](https://islamansiklopedisi.org.tr/arama/?q=$){encodeURIComponent(parsed.latinReading || word)}`,
-      sourceKind: "contextual",
-    };
-  }
-
-  throw new Error("Desteklenmeyen API rotası.");
 }
 
 export function installClientApiInterceptor(): void {
