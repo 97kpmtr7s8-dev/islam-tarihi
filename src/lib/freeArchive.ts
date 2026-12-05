@@ -1,4 +1,7 @@
+import { queryShamelaMcp } from "./shamelaMcp";
+
 const WIKI_API = "https://tr.wikipedia.org/w/api.php";
+const TABARI_WIKISOURCE_API = "https://ar.wikisource.org/w/api.php";
 
 function decodeHtmlEntities(text: string): string {
   return text
@@ -68,10 +71,33 @@ export async function fetchWikiExtract(title: string, chars = 3200) {
   };
 }
 
+async function searchTabariChronicle(topicTitle: string, hijriYears: string[]) {
+  try {
+    const yearHint = hijriYears[0] ? hijriYears[0].replace(/[^\d]/g, "") : "";
+    const arQuery = yearHint
+      ? `"تاريخ الطبري" سنة ${yearHint}`
+      : `"تاريخ الطبري" ${topicTitle.split(" ")[0]}`;
+    const url = `${TABARI_WIKISOURCE_API}?action=query&list=search&srsearch=${encodeURIComponent(arQuery)}&srlimit=2&format=json&origin=*`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const hits = (data?.query?.search || []) as Array<{ title: string; snippet: string }>;
+    return hits.map((h) => ({
+      title: h.title,
+      snippet: decodeHtmlEntities(h.snippet),
+      url: `https://ar.wikisource.org/wiki/${encodeURIComponent(h.title)}`,
+    }));
+  } catch {
+    return [];
+  }
+}
+
 function formatWikiToMarkdown(
   mainTitle: string,
   extract: string,
-  related: Array<{ title: string; snippet: string }>
+  related: Array<{ title: string; snippet: string }>,
+  tabariHits: Array<{ title: string; snippet: string; url: string }>,
+  shamelaHits: Array<{ title: string; excerpt: string }>,
+  hijriList: string[]
 ) {
   const lines = extract.split("\n").map((l) => l.trim()).filter(Boolean);
   const formatted: string[] = [];
@@ -88,6 +114,24 @@ function formatWikiToMarkdown(
 
   if (formatted.length > 0 && !formatted.some((l) => l.startsWith("## "))) {
     formatted.unshift(`## ${mainTitle} — Tarihsel Çerçeve`);
+  }
+
+  formatted.push("## Taberî Tarihi (Târîhu'l-Ümem ve'l-Mülûk) Kayıtları");
+  const hijriNote =
+    hijriList.length > 0
+      ? `İlgili olay Taberî'nin yıllık (havliyyât) tasnifinde **${hijriList.join(", ")}** yılları faslında ele alınır.`
+      : "Ebû Ca'fer Muhammed b. Cerîr et-Taberî (ö. 310/923), olayları Hicrî yıllara göre tasnif ederek farklı râvî zincirlerini (Ebû Mihnef, Seyf b. Ömer, Vâkıdî, Medâinî vb.) karşılaştırmalı biçimde nakleder.";
+  formatted.push(hijriNote);
+
+  for (const item of tabariHits) {
+    formatted.push(`- **${item.title}:** ${item.snippet}...`);
+  }
+
+  if (shamelaHits.length > 0) {
+    formatted.push("## el-Mektebetü'ş-Şâmile (MCP) Canlı Kaynak Taraması");
+    for (const sh of shamelaHits) {
+      formatted.push(`- **${sh.title}:** ${sh.excerpt}...`);
+    }
   }
 
   if (related.length > 1) {
@@ -165,7 +209,21 @@ export async function handleFreeArchiveRoute(
           url: `https://islamansiklopedisi.org.tr/arama/?q=${encodeURIComponent(query)}`,
         };
 
-    const markdown = formatWikiToMarkdown(article.title, article.extract, hits);
+    const keyDates = extractDatesFromText(article.extract);
+    const hijriYears = keyDates.map((d) => d.hijri);
+    const [tabariHits, shamelaHits] = await Promise.all([
+      searchTabariChronicle(article.title, hijriYears),
+      queryShamelaMcp(article.title),
+    ]);
+
+    const markdown = formatWikiToMarkdown(
+      article.title,
+      article.extract,
+      hits,
+      tabariHits,
+      shamelaHits,
+      hijriYears
+    );
     const firstSentence = article.extract.split(".")[0] || article.title;
 
     return {
@@ -175,25 +233,32 @@ export async function handleFreeArchiveRoute(
       markdown,
       meta: {
         title: article.title,
-        subtitle: "Ücretsiz Açık Ansiklopedi ve Arşiv Derlemesi",
+        subtitle: "Taberî Tarihi, Şâmile MCP ve Açık Ansiklopedi Arşiv Derlemesi",
         periodLabel: era === "all" ? "Genel İslam Tarihi" : era.toUpperCase(),
         pullQuote: `${firstSentence}.`,
-        keyDates: extractDatesFromText(article.extract),
+        keyDates,
         classicalSources: [
+          {
+            author: "İbn Cerîr et-Taberî (ö. 310/923)",
+            work: "Târîhu'l-Ümem ve'l-Mülûk (Târîhu't-Taberî)",
+            note: hijriYears[0]
+              ? `${hijriYears[0]} yılı olayları faslı — Ana kronik kaynağı`
+              : "İslam tarihinin temel yıllık (havliyyât) ana kaynağı",
+          },
+          {
+            author: "el-Mektebetü'ş-Şâmile (MCP)",
+            work: "Klasik İslam Tarihi Külliyatı",
+            note: shamelaHits.length > 0 ? `${shamelaHits.length} ilgili kayıt tarandı` : "mcp.shamela.ws canlı arşivi",
+          },
           {
             author: "TDV İslâm Ansiklopedisi",
             work: article.title,
             note: "Türkiye Diyanet Vakfı İslâm Ansiklopedisi ilgili madde kaydı",
           },
-          ...hits.slice(0, 2).map((h) => ({
-            author: "Açık Ansiklopedi Arşivi",
-            work: h.title,
-            note: "Tarihsel ve biyografik başvuru maddesi",
-          })),
         ],
         keyFigures: hits.map((h) => h.title).slice(0, 4),
         followUpQuestions: [
-          `${article.title} konusunun klasik kaynaklardaki yeri nedir?`,
+          `${article.title} konusunun Taberî ve klasik kaynaklardaki rivayetleri nelerdir?`,
           `${article.title} döneminin siyasi ve ilmi sonuçları nelerdir?`,
         ],
       },
@@ -202,6 +267,11 @@ export async function handleFreeArchiveRoute(
           title: `TDV İslâm Ansiklopedisi: ${article.title}`,
           uri: `https://islamansiklopedisi.org.tr/arama/?q=${encodeURIComponent(article.title)}`,
         },
+        {
+          title: "TDV İslâm Ansiklopedisi: Târîhu'l-Ümem ve'l-Mülûk (Taberî)",
+          uri: "https://islamansiklopedisi.org.tr/tarihul-umem-vel-muluk",
+        },
+        ...tabariHits.map((t) => ({ title: `Taberî Metni (Arapça): ${t.title}`, uri: t.url })),
         { title: `Ansiklopedi Maddesi: ${article.title}`, uri: article.url },
       ],
       tdvSources: [],
@@ -258,8 +328,8 @@ export async function handleFreeArchiveRoute(
         },
       ],
       recommendedReading: [
-        `TDV İslâm Ansiklopedisi — "${dynastyA}" Maddesi`,
-        `TDV İslâm Ansiklopedisi — "${dynastyB}" Maddesi`,
+        "Taberî — Târîhu'l-Ümem ve'l-Mülûk",
+        `TDV İslâm Ansiklopedisi — "${dynastyA}" ve "${dynastyB}" Maddeleri`,
       ],
     };
   }
