@@ -16,9 +16,11 @@ function decodeHtmlEntities(text: string): string {
 
 function simplifyHistoricalQuery(raw: string): string {
   return raw
-    .replace(/[?!.,;:()"'’]/g, " ")
+    // Apostrof ve sonrasındaki Türkçe çekim eklerini temizle (Örn: Beytü'l-Hikme'de -> Beytülhikme / Beytü'l-Hikme)
+    .replace(/['’](da|de|ta|te|dan|den|tan|ten|nın|nin|nun|nün|ın|in|un|ün|ya|ye|a|e|ı|i|u|ü|yla|yle|la|le)\b/gi, "")
+    .replace(/[?!.,;:()"“”]/g, " ")
     .replace(
-      /\b(nedir|nelerdir|nasıldır|kimdir|hakkında|tarihsel|arka|planı|etkileri|önemi|özetle|incele|analiz|et|olayının|konusunun|klasik|kaynaklardaki|kaynaklardakı|yeri|döneminin|döneminde|siyasi|ilmi|sonuçları|yürütülen|faaliyetlerinin|kurumsal|işleyişi|hangi|nasıl|neden|niçin)\b/gi,
+      /\b(nedir|nelerdir|nasıldır|kimdir|hakkında|tarihsel|arka|planı|etkileri|önemi|özetle|incele|analiz|et|olayının|konusunun|klasik|kaynaklardaki|kaynaklardakı|yeri|döneminin|döneminde|siyasi|ilmi|sonuçları|yürütülen|faaliyetlerinin|kurumsal|işleyişi|hangi|nasıl|neden|niçin|örgütlendi|gelişti|bilim|dalları|ve)\b/gi,
       " "
     )
     .replace(/\b(vakıası|vakası|hadisesi)\b/gi, "olayı")
@@ -26,23 +28,33 @@ function simplifyHistoricalQuery(raw: string): string {
     .trim();
 }
 
+const IRRELEVANT_WIKI_PATTERN =
+  /\b(video oyunu|futbol|basketbol|albümü|şarkısı|filmi|dizisi|stadyumu|kulübü|playStation|xbox|nintendo|ea sports)\b/i;
+
 async function queryWikiRaw(searchTerm: string, limit: number) {
-  const url = `${WIKI_API}?action=query&list=search&srsearch=${encodeURIComponent(searchTerm)}&srlimit=${limit}&format=json&origin=*`;
+  const url = `${WIKI_API}?action=query&list=search&srsearch=${encodeURIComponent(searchTerm)}&srlimit=${limit + 3}&format=json&origin=*`;
   const res = await fetch(url);
   const data = await res.json();
-  return (data?.query?.search || []) as Array<{ title: string; snippet: string; pageid: number }>;
+  const raw = (data?.query?.search || []) as Array<{ title: string; snippet: string; pageid: number }>;
+  // Oyun, spor, müzik gibi alakasız maddeleri ele
+  const filtered = raw.filter(
+    (item) => !IRRELEVANT_WIKI_PATTERN.test(item.title) && !IRRELEVANT_WIKI_PATTERN.test(item.snippet)
+  );
+  return filtered.slice(0, limit);
 }
 
 export async function searchWikiArticles(term: string, limit = 4) {
   const cleaned = simplifyHistoricalQuery(term);
   const words = cleaned.split(" ").filter(Boolean);
 
+  // Önce temizlenmiş ana terimle ara
   const primary = words.slice(0, 3).join(" ") || term.slice(0, 30);
   let hits = await queryWikiRaw(primary, limit);
   if (hits.length > 0) return hits;
 
-  if (words.length >= 2) {
-    hits = await queryWikiRaw(words.slice(0, 2).join(" "), limit);
+  // Sonuç çıkmazsa "İslam tarihi" bağlamıyla dene
+  if (words.length >= 1) {
+    hits = await queryWikiRaw(`${words.slice(0, 2).join(" ")} İslam`, limit);
     if (hits.length > 0) return hits;
   }
 
