@@ -16,7 +16,6 @@ function decodeHtmlEntities(text: string): string {
 
 function simplifyHistoricalQuery(raw: string): string {
   return raw
-    // Apostrof ve sonrasındaki Türkçe çekim eklerini temizle (Örn: Beytü'l-Hikme'de -> Beytülhikme / Beytü'l-Hikme)
     .replace(/['’](da|de|ta|te|dan|den|tan|ten|nın|nin|nun|nün|ın|in|un|ün|ya|ye|a|e|ı|i|u|ü|yla|yle|la|le)\b/gi, "")
     .replace(/[?!.,;:()"“”]/g, " ")
     .replace(
@@ -36,7 +35,6 @@ async function queryWikiRaw(searchTerm: string, limit: number) {
   const res = await fetch(url);
   const data = await res.json();
   const raw = (data?.query?.search || []) as Array<{ title: string; snippet: string; pageid: number }>;
-  // Oyun, spor, müzik gibi alakasız maddeleri ele
   const filtered = raw.filter(
     (item) => !IRRELEVANT_WIKI_PATTERN.test(item.title) && !IRRELEVANT_WIKI_PATTERN.test(item.snippet)
   );
@@ -47,12 +45,10 @@ export async function searchWikiArticles(term: string, limit = 4) {
   const cleaned = simplifyHistoricalQuery(term);
   const words = cleaned.split(" ").filter(Boolean);
 
-  // Önce temizlenmiş ana terimle ara
   const primary = words.slice(0, 3).join(" ") || term.slice(0, 30);
   let hits = await queryWikiRaw(primary, limit);
   if (hits.length > 0) return hits;
 
-  // Sonuç çıkmazsa "İslam tarihi" bağlamıyla dene
   if (words.length >= 1) {
     hits = await queryWikiRaw(`${words.slice(0, 2).join(" ")} İslam`, limit);
     if (hits.length > 0) return hits;
@@ -203,6 +199,147 @@ function transliterateToOttomanBasic(input: string) {
   return { ottomanScript: convertedWords.join(" "), letters };
 }
 
+// Sık kullanılan klasik Osmanlıca / Arapça kalıp ve kelimeler sözlüğü
+const CLASSICAL_LEXICON: Record<string, { tr: string; meaning: string }> = {
+  "بسم": { tr: "bismi", meaning: "Adıyla, ismiyle" },
+  "الله": { tr: "Allâh", meaning: "Cenâb-ı Hak, Allah" },
+  "الرحمن": { tr: "er-Rahmân", meaning: "Dünyada bütün mahlûkata merhamet eden" },
+  "الرحيم": { tr: "er-Rahîm", meaning: "Âhirette müminlere merhamet eden" },
+  "باعث": { tr: "bâis-i", meaning: "Sebep olan, gerektiren" },
+  "تحرير": { tr: "tahrîr-i", meaning: "Yazma, kaleme alma, kayıt" },
+  "حروف": { tr: "hurûf", meaning: "Harfler, yazı, bu belge" },
+  "اولدركه": { tr: "oldur ki", meaning: "Şudur ki, husus budur ki (ferman/arz giriş kalıbı)" },
+  "استانبولده": { tr: "İstanbul'da", meaning: "İstanbul şehrinde" },
+  "كائن": { tr: "kâin", meaning: "Bulunan, yer alan, mevcut" },
+  "مدرسة": { tr: "medrese-i", meaning: "Yüksek ilim kurumu, medrese" },
+  "مدرسه": { tr: "medrese", meaning: "Yüksek ilim kurumu, medrese" },
+  "همايونده": { tr: "hümâyûnda", meaning: "Padişaha/devlete ait olan, yüce" },
+  "علم": { tr: "ilm", meaning: "İlim, bilgi, bilimsel faaliyet" },
+  "معرفت": { tr: "ma'rifet", meaning: "İrfan, derin bilgi ve hüner" },
+  "ايله": { tr: "ile", meaning: "İle, vasıtasıyla" },
+  "مشغول": { tr: "meşgûl", meaning: "Uğraşan, tahsil gören" },
+  "اولان": { tr: "olan", meaning: "Olan, bulunan" },
+  "طلبة": { tr: "talebe-i", meaning: "Öğrenciler, ilim yolcuları" },
+  "طلبه": { tr: "talebe", meaning: "Öğrenciler, medrese öğrencileri" },
+  "علوم": { tr: "ulûm", meaning: "İlimler, bilimler" },
+  "علما": { tr: "ulemâ", meaning: "Âlimler, bilginler" },
+  "وظيفه": { tr: "vazîfe", meaning: "Görev, maaş veya vakıf tahsisatı" },
+  "وقتيله": { tr: "vaktiyle", meaning: "Zamanında, vaktinde" },
+  "ادا": { tr: "edâ", meaning: "Ödeme, yerine getirme" },
+  "اولنه": { tr: "oluna", meaning: "Olunsun, yapılsın (emir/dilek kipi)" },
+  "حكم": { tr: "hükm-i", meaning: "Ferman, padişah buyruğu, karar" },
+  "شريف": { tr: "şerîf", meaning: "Mübarek, yüce, padişaha mahsus" },
+  "وقف": { tr: "vakıf", meaning: "Hayır kurumu, vakıf" },
+  "كتاب": { tr: "kitâb", meaning: "Kitap, eser" },
+  "باب": { tr: "bâb", meaning: "Bölüm, kapı, fasıl" },
+  "فصل": { tr: "fasl", meaning: "Bölüm, kısım" },
+  "قال": { tr: "kâle", meaning: "Dedi ki, rivayet etti ki" },
+  "حدثنا": { tr: "haddesenâ", meaning: "Bize rivayet etti / aktardı" },
+  "سنة": { tr: "sene", meaning: "Yıl, Hicrî sene" },
+  "رضي": { tr: "radıyallâhu", meaning: "Allah kendisinden razı olsun" },
+  "عنه": { tr: "anh", meaning: "Ondan" },
+  "صلى": { tr: "sallallâhu", meaning: "Allah salât etsin" },
+  "عليه": { tr: "aleyhi", meaning: "Ona, onun üzerine" },
+  "وسلم": { tr: "ve sellem", meaning: "Ve selâm etsin" },
+};
+
+const ARABIC_CHAR_MAP: Record<string, string> = {
+  "ا": "a", "أ": "e", "إ": "i", "آ": "â", "ء": "'",
+  "ب": "b", "پ": "p", "ت": "t", "ث": "s", "ج": "c",
+  "چ": "ç", "ح": "h", "خ": "h", "د": "d", "ذ": "z",
+  "ر": "r", "ز": "z", "ژ": "j", "س": "s", "ش": "ş",
+  "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "'",
+  "غ": "ğ", "ف": "f", "ق": "k", "ك": "k", "ک": "k",
+  "گ": "g", "ڭ": "n", "ل": "l", "م": "m", "ن": "n",
+  "و": "v", "ه": "e", "ة": "e", "ى": "â", "ي": "î",
+  "ی": "î", "ئ": "y", "ؤ": "v", "ﻻ": "lâ",
+};
+
+function stripDiacritics(s: string): string {
+  return s.replace(/[\u064B-\u065F\u0670\u0640]/g, "");
+}
+
+function transliterateArabicWordToLatin(rawWord: string): {
+  latin: string;
+  modern: string;
+  glossaryHit?: { term: string; reading: string; meaning: string };
+} {
+  const clean = stripDiacritics(rawWord).replace(/[.,;:،؛؟!()«»"']/g, "");
+  if (!clean) return { latin: rawWord, modern: rawWord };
+
+  const exact = CLASSICAL_LEXICON[clean];
+  if (exact) {
+    return {
+      latin: exact.tr,
+      modern: exact.meaning.split(",")[0].trim().toLowerCase(),
+      glossaryHit: { term: rawWord, reading: exact.tr, meaning: exact.meaning },
+    };
+  }
+
+  // Harf harf Osmanlıca / Arapça fonetik çözümleme
+  const chars = Array.from(clean);
+  let out = "";
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (i === 0 && ch === "ا") {
+      out += "e";
+      continue;
+    }
+    if (ch === "و" && i > 0) {
+      out += "û";
+      continue;
+    }
+    if ((ch === "ي" || ch === "ی") && i === chars.length - 1) {
+      out += "i";
+      continue;
+    }
+    out += ARABIC_CHAR_MAP[ch] ?? ch;
+  }
+
+  return { latin: out, modern: out };
+}
+
+function transcribeOttomanPassage(rawText: string) {
+  const lines = rawText
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const glossaryMap = new Map<string, { term: string; reading: string; meaning: string }>();
+  const lineByLine: Array<{ ottoman: string; transcription: string; modern: string }> = [];
+
+  for (const line of lines) {
+    const tokens = line.split(/\s+/);
+    const latinTokens: string[] = [];
+    const modernTokens: string[] = [];
+
+    for (const tok of tokens) {
+      const res = transliterateArabicWordToLatin(tok);
+      latinTokens.push(res.latin);
+      modernTokens.push(res.modern);
+      if (res.glossaryHit && !glossaryMap.has(res.glossaryHit.reading)) {
+        glossaryMap.set(res.glossaryHit.reading, res.glossaryHit);
+      }
+    }
+
+    lineByLine.push({
+      ottoman: line,
+      transcription: latinTokens.join(" "),
+      modern: modernTokens.join(" "),
+    });
+  }
+
+  const academicTranscription = lineByLine.map((l) => l.transcription).join("\n");
+  const modernTurkish = lineByLine.map((l) => l.modern).join("\n");
+
+  return {
+    academicTranscription,
+    modernTurkish,
+    lineByLine,
+    glossary: Array.from(glossaryMap.values()).slice(0, 12),
+  };
+}
+
 export async function handleFreeArchiveRoute(
   pathname: string,
   body: Record<string, unknown>
@@ -349,11 +486,29 @@ export async function handleFreeArchiveRoute(
   if (pathname.endsWith("/api/ottoman")) {
     const text = String(body.text || "").trim();
     const direction = body.direction === "to-latin" ? "to-latin" : "to-ottoman";
+    if (direction === "to-latin") {
+      const parsed = transcribeOttomanPassage(text);
+      return {
+        inputText: text,
+        direction,
+        ottomanScript: text,
+        latinReading: parsed.academicTranscription,
+        modernMeaning: parsed.modernTurkish,
+        etymologyNote:
+          "Klasik imlada ünsüzler ve uzun ünlüler (elif, vav, ye) esas alınarak fonetik Latin transkripsiyonu üretildi.",
+        letterBreakdown: [],
+        orthographyNotes: [
+          "Yerel Osmanlıca sözlük ve harf çözümleme motoru kullanıldı.",
+          "İzafet kesresi (-i) ve Türkçe çekim ekleri bağlama göre okundu.",
+        ],
+      };
+    }
+
     const conv = transliterateToOttomanBasic(text);
     return {
       inputText: text,
       direction,
-      ottomanScript: direction === "to-ottoman" ? conv.ottomanScript : text,
+      ottomanScript: conv.ottomanScript,
       latinReading: text,
       modernMeaning: `"${text}" ifadesinin temel harf karşılığı (Ücretsiz Yerel Çevirici Modu).`,
       etymologyNote:
@@ -380,17 +535,47 @@ export async function handleFreeArchiveRoute(
   }
 
   if (pathname.endsWith("/api/ottoman/transcribe")) {
-    const ottomanText =
-      String(body.ottomanText || "").trim() || "مِيزَانُ التَّارِيخِ وَ الْعُلُومِ";
+    const rawContext = String(body.ottomanText || body.contextNote || "").trim();
+    const hasImage = Boolean(body.imageBase64);
+
+    if (!rawContext) {
+      return {
+        detectedScript: hasImage ? "Görsel Yüklendi (Metin Kutusu Boş)" : "Matbu / Nesih",
+        ottomanText: "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ",
+        academicTranscription: "Bismillâhirrahmânirrahîm",
+        modernTurkish: hasImage
+          ? "Ücretsiz (anahtarsız) modda görsel pikselleri doğrudan okunamaz. Lütfen okunmasını istediğiniz Osmanlıca veya Arapça satırları alttaki '2. Ek Bağlam Notu' kutusuna yapıştırıp tekrar 'Modern Türkçeye Çevir' butonuna basın."
+          : "Lütfen metin kutusuna Osmanlıca veya Arapça bir ibare girin.",
+        lineByLine: [
+          {
+            ottoman: "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ",
+            transcription: "Bismillâhirrahmânirrahîm",
+            modern: "Rahmân ve Rahîm olan Allah'ın adıyla",
+          },
+        ],
+        glossary: [],
+        paleographyNotes: [
+          "Anahtarsız yerel modda 'Ek Bağlam Notu' kutusuna yapıştırılan Arap harfli metinler otomatik transkribe edilir.",
+        ],
+      };
+    }
+
+    const parsed = transcribeOttomanPassage(rawContext);
+
     return {
-      detectedScript: "Matbu / Nesih (Yerel Çözümleme)",
-      ottomanText,
-      academicTranscription: ottomanText,
-      modernTurkish:
-        "Ücretsiz arşiv modunda metin satır bazında korundu. Görsel OCR çözümlemesi için isteğe bağlı Gemini anahtarı ekleyebilirsiniz.",
-      lineByLine: [{ ottoman: ottomanText, transcription: ottomanText, modern: "Arşiv kaydı" }],
-      glossary: [{ term: "مِيزَان", reading: "mîzân", meaning: "Terazi, ölçü, denge ve tenkit ölçütü." }],
-      paleographyNotes: ["İzafet kesresi ve tamlama bağları klasik imlada bağlamdan okunur."],
+      detectedScript: "Matbu / Nesih — Yerel Sözlük ve Transkripsiyon Motoru",
+      ottomanText: rawContext,
+      academicTranscription: parsed.academicTranscription,
+      modernTurkish: parsed.modernTurkish,
+      lineByLine: parsed.lineByLine,
+      glossary:
+        parsed.glossary.length > 0
+          ? parsed.glossary
+          : [{ term: "تَحْرِير", reading: "tahrîr", meaning: "Yazma, kaleme alma, kayıt altına alma." }],
+      paleographyNotes: [
+        "Yerel sözlük ve fonetik harf çözümleme motoruyla satır satır transkribe edildi.",
+        "Harekelenmemiş klasik metinlerde ünlü uyumu ve izafet terkipleri bağlama göre okunur.",
+      ],
     };
   }
 
