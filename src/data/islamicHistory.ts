@@ -623,6 +623,186 @@ export const DYNASTIES: DynastyProfile[] = [
     turningPoint: "1453 İstanbul'un Fethi, 1517 Haremeyn himayesi ve 19. yüzyıl Tanzimat modernleşmesi.",
     keyFigures: ["Fatih Sultan Mehmed", "Kanuni Sultan Süleyman", "Mimar Sinan", "Katip Çelebi"],
   },
+  {
+    id: "gazneliler",
+    accessionCode: "HND.11",
+    name: "Gazneliler",
+    spanMiladi: "963–1186",
+    spanHijri: "H. 352–582",
+    capitals: ["Gazne", "Lahor"],
+    founder: "Alp Tegin / Sebük Tegin",
+    region: "Afganistan, Horasan, Maveraünnehir ve Kuzey Hindistan",
+    governance:
+      "Türk askeri teşkilatı ile Sâmânî-Abbasi bürokrasisinin sentezi; Hindistan'a yönelik düzenli seferler ve sultan unvanının kurumsal kullanımı.",
+    intellectualLegacy:
+      "Gazne saray çevresinde Bîrûnî'nin astronomi ve Hindoloji araştırmaları (Tahkîku Mâ li'l-Hind), Firdevsî'nin Şehnamesi ve Farsça-Arapça tarih yazıcılığı (Utbî, Beyhakî).",
+    architecturalSignature:
+      "Leşker-i Bâzâr saray kompleksi, Gazne zafer kuleleri ve tuğla-alçı bezemeli erken Türk-İslam anıtları.",
+    turningPoint: "1040 Dandanakan Muharebesi ile Horasan'ın Büyük Selçuklulara geçmesi ve Hindistan eksenine çekilme.",
+    keyFigures: ["Sebük Tegin", "Sultan Gazneli Mahmud", "Sultan Mesud", "Bîrûnî"],
+  },
+  {
+    id: "karahanlilar",
+    accessionCode: "HND.12",
+    name: "Karahanlılar",
+    spanMiladi: "840–1212",
+    spanHijri: "H. 225–609",
+    capitals: ["Balasagun", "Kaşgar", "Semerkand"],
+    founder: "Bilge Kül Kadir Han / Satuk Buğra Han",
+    region: "Doğu ve Batı Türkistan, Maveraünnehir ve Fergana",
+    governance:
+      "İslamiyet'i topluca kabul eden ilk büyük Türk hanedanı; ikili devlet teşkilatı (Doğu-Batı kağanlığı) ve hanedan üyeleri arasında paylaşılan vilayet düzeni.",
+    intellectualLegacy:
+      "İlk Türk-İslam yazılı klasikleri: Yusuf Has Hacib'in Kutadgu Bilig'i, Kaşgarlı Mahmud'un Dîvânü Lugâti't-Türk'ü ve Edib Ahmed Yüknekî'nin Atabetü'l-Hakâyık'ı.",
+    architecturalSignature:
+      "Ribat-ı Melik kervansarayı, Özkent türbeleri, Burana Minaresi ve geometrik pişmiş tuğla süsleme geleneği.",
+    turningPoint: "1042'de Doğu ve Batı Karahanlılar olarak ikiye ayrılma ve Karahitay-Harezmşah baskıları.",
+    keyFigures: ["Satuk Buğra Han", "Yusuf Has Hacib", "Kaşgarlı Mahmud", "İbrahim Tamgaç Han"],
+  },
+  {
+    id: "anadolu-selcuklulari",
+    accessionCode: "HND.13",
+    name: "Anadolu Selçukluları",
+    spanMiladi: "1077–1308",
+    spanHijri: "H. 470–707",
+    capitals: ["İznik", "Konya"],
+    founder: "Süleyman Şah b. Kutalmış",
+    region: "Anadolu (Rûm) ve Akdeniz-Karadeniz kıyı limanları",
+    governance:
+      "Sultan-divan teşkilatı, ikta ve vakıf sistemi, Sinop-Alanya-Antalya üzerinden uluslararası deniz-kara ticaret sigortası ve Ahilik teşkilatı.",
+    intellectualLegacy:
+      "Konya'da Mevlânâ Celâleddîn-i Rûmî, Sadreddin Konevî, Muhyiddin İbnü'l-Arabî ve İbn Bîbî'nin tarih yazıcılığıyla Anadolu irfan ve bilim havzası.",
+    architecturalSignature:
+      "Sultanhanı ve Karatay Medresesi başta olmak üzere taçkapılı taş işçiliği, turkuaz çini mozaik ve kervansaray ağı.",
+    turningPoint: "1176 Miryokefalon Zaferi ile Anadolu'nun kesin Türk yurdu oluşu ve 1243 Kösedağ yenilgisi sonrası İlhanlı nüfuzu.",
+    keyFigures: ["Süleyman Şah", "I. Kılıçarslan", "I. Alâeddin Keykubad", "Celâleddin Karatay"],
+  },
+  {
+    id: "harezmsahlar",
+    accessionCode: "HND.14",
+    name: "Harezmşahlar",
+    spanMiladi: "1097–1231",
+    spanHijri: "H. 490–628",
+    capitals: ["Gürgenç (Köhne Ürgenç)", "Semerkand"],
+    founder: "Kutbüddin Muhammed / Atsız",
+    region: "Harezm, Maveraünnehir, Horasan ve İran",
+    governance:
+      "Büyük Selçuklu valiliğinden bağımsız imparatorluğa dönüşüm; güçlü sınır orduları ve Seyhun-Ceyhun havzası ticaret kontrolü.",
+    intellectualLegacy:
+      "Fahreddin er-Râzî'nin kelam-felsefe eserleri, Zemahşerî'nin tefsir ve dil çalışmaları ile Gürgenç kütüphaneleri.",
+    architecturalSignature:
+      "Köhne Ürgenç'teki İl Arslan ve Tekiş türbelerinin konik kubbeleri ve sırlı tuğla mimarisi.",
+    turningPoint: "1218 Otrar Hadisesi ve Cengiz Han komutasındaki Moğol istilasına karşı yürütülen direniş.",
+    keyFigures: ["Atsız", "Alâeddin Tekiş", "Alâeddin Muhammed", "Celâleddin Harezmşah"],
+  },
+  {
+    id: "murabitlar",
+    accessionCode: "HND.15",
+    name: "Murâbıtlar",
+    spanMiladi: "1040–1147",
+    spanHijri: "H. 431–541",
+    capitals: ["Marakeş"],
+    founder: "Abdullah b. Yâsîn / Yusuf b. Taşfin",
+    region: "Sahra, Fas, Cezayir ve Endülüs",
+    governance:
+      "Ribât merkezli dini-askeri teşkilatlanma; Mağrib ile Endülüs'ü tek siyasi çatı altında birleştiren Mâlikî fıkıh devleti.",
+    intellectualLegacy:
+      "Kadı İyâz (eş-Şifâ) ve İbn Bâcce gibi alimlerin yetişmesi; Mâlikî mezhebinin Kuzey Afrika ve Endülüs'te kökleşmesi.",
+    architecturalSignature:
+      "Marakeş'in kuruluşu, Tilimsan Ulu Camii ve Endülüs-Mağrib ortak sanat üslubunun teşekkülü.",
+    turningPoint: "1086 Zellâka Zaferi ile Endülüs'te Hıristiyan ilerleyişinin durdurulması ve ardından Muvahhid hareketinin yükselişi.",
+    keyFigures: ["Abdullah b. Yâsîn", "Yusuf b. Taşfin", "Ali b. Yusuf", "Kadı İyâz"],
+  },
+  {
+    id: "muvahhidler",
+    accessionCode: "HND.16",
+    name: "Muvahhidler",
+    spanMiladi: "1121–1269",
+    spanHijri: "H. 515–668",
+    capitals: ["Marakeş", "İşbiliye (Sevilla)", "Rabat"],
+    founder: "İbn Tûmert / Abdülmü'min el-Kûmî",
+    region: "Tüm Mağrib (Fas, Cezayir, Tunus, Trablusgarp) ve Endülüs",
+    governance:
+      "Tevhid doktrinine dayalı merkezi halifelik; güçlü Cebelitarık donanması ve düzenli arazi tahriri (mükessere).",
+    intellectualLegacy:
+      "İbn Tufeyl (Hay b. Yakzan), İbn Rüşd'ün Aristoteles şerhleri ve Faslü'l-Makâl'i ile Batı İslam felsefesinin altın çağı.",
+    architecturalSignature:
+      "Marakeş Kütübiyye Camii, İşbiliye Giralda Minaresi ve Rabat Hassân Kulesi ile anıtsal kare minare geleneği.",
+    turningPoint: "1195 Erek Zaferi'nin ardından 1212 İkâb (Las Navas de Tolosa) yenilgisi ve siyasi çözülme.",
+    keyFigures: ["İbn Tûmert", "Abdülmü'min el-Kûmî", "Ebû Ya'kûb Yusuf", "Ya'kûb el-Mansûr"],
+  },
+  {
+    id: "nasriler",
+    accessionCode: "HND.17",
+    name: "Nasrîler (Gırnata Emirliği)",
+    spanMiladi: "1232–1492",
+    spanHijri: "H. 629–897",
+    capitals: ["Gırnata (Granada)"],
+    founder: "I. Muhammed b. Yusuf (İbnü'l-Ahmer)",
+    region: "Güney İberya (Gırnata, Mâleka, Meriye)",
+    governance:
+      "İber Yarımadası'ndaki son İslam devleti; Sierra Nevada dağlarıyla korunan savunma düzeni ve dengeli diplomasi siyaseti.",
+    intellectualLegacy:
+      "İbnü'l-Hatîb'in tarih ve tıp eserleri, İbn Cüzey'in İbn Battûta Seyahatnâmesi'ni kaleme alması ve Şâtıbî'nin makâsıd usulü (el-Muvâfakât).",
+    architecturalSignature:
+      "Elhamra Sarayı, Cennetü'l-Arîf bahçeleri ve mukarnaslı kubbelerle Endülüs sanatının en zarif zirvesi.",
+    turningPoint: "İç taht mücadeleleri ve 2 Ocak 1492'de Gırnata'nın teslimiyle Endülüs siyasi varlığının sona ermesi.",
+    keyFigures: ["I. Muhammed (İbnü'l-Ahmer)", "I. Yusuf", "V. Muhammed", "Lisânüddin İbnü'l-Hatîb"],
+  },
+  {
+    id: "safeviler",
+    accessionCode: "HND.18",
+    name: "Safevîler",
+    spanMiladi: "1501–1736",
+    spanHijri: "H. 907–1148",
+    capitals: ["Tebriz", "Kazvin", "İsfahan"],
+    founder: "Şah I. İsmail",
+    region: "İran, Azerbaycan, Irak ve Horasan",
+    governance:
+      "Erdebil tekkesi geleneğinden doğan merkezi şahlık düzeni; I. Abbas döneminde gulâm ordusu ve İpek Yolu ticaret tekeli.",
+    intellectualLegacy:
+      "İsfahan felsefe okulu (Molla Sadrâ, Mîr Dâmâd, Bahâeddin el-Âmilî), minyatür sanatları ve el yazması kitapçılık.",
+    architecturalSignature:
+      "İsfahan Nakş-ı Cihan Meydanı, Şah Camii, Şeyh Lütfullah Camii ve Çihil Sütun Sarayı.",
+    turningPoint: "1514 Çaldıran Muharebesi, Şah I. Abbas dönemi yükselişi ve 1722 Afgan istilası.",
+    keyFigures: ["Şah I. İsmail", "Şah I. Tahmasb", "Şah I. Abbas", "Molla Sadrâ"],
+  },
+  {
+    id: "baburluler",
+    accessionCode: "HND.19",
+    name: "Babürlüler",
+    spanMiladi: "1526–1857",
+    spanHijri: "H. 932–1274",
+    capitals: ["Agra", "Fetihpûr Sikri", "Delhi", "Lahor"],
+    founder: "Zahirüddin Muhammed Babür",
+    region: "Hint Alt Kıtası ve Afganistan",
+    governance:
+      "Mansabdârlık askeri-idari sistemi, gelişmiş vergi tahriri (Zabti) ve çok dinli Hint toplumunu kuşatan imparatorluk yönetimi.",
+    intellectualLegacy:
+      "Babürnâme hatıratı, İmâm-ı Rabbânî'nin Mektûbât'ı, Şah Veliyyullah Dihlevî'nin hadis-fıkıh ıslahı ve el-Fetâva'l-Âlemgîriyye.",
+    architecturalSignature:
+      "Tac Mahal, Delhi ve Agra Kızıl Kaleleri, Şalimar Bahçeleri ve Babürlü minyatür atölyeleri.",
+    turningPoint: "1526 Panipat Zaferi ile kuruluş, Evrengzib sonrası eyaletlerin özerkleşmesi ve 1857 İngiliz sömürge müdahalesi.",
+    keyFigures: ["Babür Şah", "Ekber Şah", "Şah Cihan", "Evrengzib Âlemgîr"],
+  },
+  {
+    id: "altin-orda",
+    accessionCode: "HND.20",
+    name: "Altın Orda Devleti",
+    spanMiladi: "1242–1502",
+    spanHijri: "H. 639–907",
+    capitals: ["Saray-Batu", "Saray-Berke"],
+    founder: "Batu Han / Berke Han",
+    region: "Deşt-i Kıpçak, İdil (Volga) Havzası, Kırım ve Harezm",
+    governance:
+      "İdil ticaret yolları ve Kırım limanları (Kefe, Suğdak) üzerinden Avrasya transit ticaretini yöneten kurumsal hanlık.",
+    intellectualLegacy:
+      "Berke Han ve Özbek Han dönemlerinde İslamlaşma; Memlük Sultanlığı ile kurulan diplomatik-ilmi köprü ve Kıpçak-Çağatay edebiyatı.",
+    architecturalSignature:
+      "Saray ve Bulgar şehirlerindeki çinili cami-medreseler, Kırım'da Özbek Han Camii ve İdil kervan durakları.",
+    turningPoint: "1313'te Özbek Han'ın İslam'ı devlet dini yapması ve 1395 Timur seferleri sonrası hanlıklara (Kırım, Kazan, Astrahan) bölünme.",
+    keyFigures: ["Batu Han", "Berke Han", "Özbek Han", "Toktamış Han"],
+  },
 ];
 
 export const SCHOLARS: ScholarProfile[] = [
